@@ -1,0 +1,6 @@
+{
+  "name": "Percepción Universal — Editorial Independiente",
+  "description": "Percepción Universal — Editorial independiente de lectura, consciencia y transformación interior liderada por Erick Navarrete.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

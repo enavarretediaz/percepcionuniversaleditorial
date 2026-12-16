@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pu-bg: #191919;
+  --pu-panel: rgba(25, 25, 25, 0.84);
+  --pu-panel-solid: #1e1e1e;
+  --pu-panel-hover: rgba(36, 36, 36, 0.92);
+  --pu-border: rgba(255, 255, 255, 0.11);
+  --pu-border-strong: rgba(255, 255, 255, 0.24);
+  --pu-ink: #f7f5f0;
+  --pu-ink-strong: #ffffff;
+  --pu-ink-secondary: #b8b4ac;
+  --pu-ink-muted: #8f8b83;
+  --pu-accent: #d8c29d;
+  --pu-accent-muted: #c2aa80;
+  --pu-accent-soft: rgba(216, 194, 157, 0.14);
+  --pu-header-bg: rgba(25, 25, 25, 0.92);
+  --pu-modal-bg: #1c1c1c;
+  --pu-backdrop: rgba(10, 10, 10, 0.82);
+  --pu-shadow-panel: 0 24px 60px -18px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --pu-bg: #ffffff;
+  --pu-panel: rgba(255, 255, 255, 0.88);
+  --pu-panel-solid: #f7f6f3;
+  --pu-panel-hover: rgba(247, 246, 243, 0.96);
+  --pu-border: rgba(25, 25, 25, 0.1);
+  --pu-border-strong: rgba(25, 25, 25, 0.24);
+  --pu-ink: #191919;
+  --pu-ink-strong: #111111;
+  --pu-ink-secondary: #504e49;
+  --pu-ink-muted: #706d66;
+  --pu-accent: #8f754b;
+  --pu-accent-muted: #735c38;
+  --pu-accent-soft: rgba(143, 117, 75, 0.1);
+  --pu-header-bg: rgba(255, 255, 255, 0.94);
+  --pu-modal-bg: #ffffff;
+  --pu-backdrop: rgba(25, 25, 25, 0.45);
+  --pu-shadow-panel: 0 24px 54px -20px rgba(25, 25, 25, 0.16);
+}
+
+@layer base {
+  html {
+    font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--pu-bg);
+    color: var(--pu-ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--pu-bg);
+    color: var(--pu-ink);
+    font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::selection {
+    background-color: var(--pu-accent);
+    color: #191919;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pu-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Editorial underline wipe */
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--pu-accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-underline:hover::after,
+.nav-underline:focus-visible::after,
+.nav-underline[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Subtle gallery spotlight sheen inside translucent panels (no backdrop-filter) */
+.pu-spotlight-panel {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 30%;
+}
+
+.pu-spotlight-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--mx) var(--my),
+    var(--pu-accent-soft),
+    transparent 72%
+  );
+  transition: opacity 380ms ease;
+}
+
+.pu-spotlight-panel:hover::before {
+  opacity: 0.72;
+}
+
+/* Masked reveal for headlines and editorial blocks */
+.pu-mask-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.pu-mask-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Slow orbital SVG rotation */
+@keyframes pu-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pu-orbit-slow {
+  animation: pu-orbit-spin 64s linear infinite;
+  transform-origin: center;
+}
+
+[data-motion="paused"] .pu-orbit-slow {
+  animation-play-state: paused !important;
+}
+
+[data-motion="paused"] .pu-spotlight-panel::before {
+  opacity: 0 !important;
+}
+
+/* Subtle magnetic press feedback */
+.pu-magnetic {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.pu-magnetic:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.pu-magnetic:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pu-orbit-slow {
+    animation: none !important;
+  }
+
+  .pu-spotlight-panel::before {
+    display: none;
+  }
+
+  .pu-mask-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
