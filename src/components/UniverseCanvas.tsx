@@ -148,7 +148,7 @@ export function UniverseCanvas({ theme }: UniverseCanvasProps) {
 
     const drawUniverse = () => {
       const isDark = themeRef.current === 'dark';
-      ctx.fillStyle = isDark ? '#050507' : '#9e9d97';
+      ctx.fillStyle = isDark ? '#050507' : '#e7e6e2';
       ctx.fillRect(0, 0, width, height);
 
       smoothMouseX += (mouseX - smoothMouseX) * 0.045;
@@ -180,7 +180,7 @@ export function UniverseCanvas({ theme }: UniverseCanvasProps) {
         if (isDark) {
           ctx.fillStyle = `rgba(255, 255, 255, ${(s.alpha * twinkle).toFixed(3)})`;
         } else {
-          ctx.fillStyle = `rgba(14, 14, 18, ${(s.alpha * twinkle * 0.56).toFixed(3)})`;
+          ctx.fillStyle = `rgba(17, 17, 20, ${(s.alpha * twinkle * 0.42).toFixed(3)})`;
         }
         ctx.fill();
       }
@@ -255,7 +255,7 @@ export function UniverseCanvas({ theme }: UniverseCanvasProps) {
       id="universe-canvas"
       aria-hidden="true"
       className="fixed inset-0 w-screen h-screen z-0 pointer-events-none block transition-colors duration-500"
-      style={{ backgroundColor: theme === 'dark' ? '#050507' : '#9e9d97' }}
+      style={{ backgroundColor: theme === 'dark' ? '#050507' : '#e7e6e2' }}
     />
   );
 }

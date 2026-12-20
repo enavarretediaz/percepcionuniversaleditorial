@@ -43,6 +43,9 @@ export const BLOG_POST_SLUGS: Record<string, string> = {
   'post-01': 'por-que-dos-personas-viven-el-mismo-hecho-de-formas-opuestas',
   'post-02': 'la-atencion-como-recurso-escaso-en-la-era-del-ruido-digital',
   'post-03': 'preguntas-incomodas-para-reevaluar-tus-certezas-cotidianas',
+  'post-04': 'el-silencio-como-herramienta-para-escuchar-lo-que-ya-piensas',
+  'post-05': 'memoria-selectiva-como-editamos-el-pasado-sin-darnos-cuenta',
+  'post-06': 'habitar-el-presente-cuando-la-mente-siempre-se-adelanta',
 };
 
 export function getPostPath(postId: string): string {
@@ -122,6 +125,9 @@ export interface LocalizedContent {
     backToBlog: string;
     backToHome: string;
     emptyCategory: string;
+    featuredLabel: string;
+    previewLabel: string;
+    archiveCountLabel: string;
   };
   pillars: {
     id: string;
@@ -134,13 +140,13 @@ export interface LocalizedContent {
     eyebrow: string;
     titleStart: string;
     titleAccent: string;
+    subtitle: string;
     lead: string;
     copy: string;
+    highlights: [string, string, string];
     cta: string;
     coverAria: string;
-    coverTop: string;
-    coverLines: [string, string, string];
-    coverBottom: string;
+    coverAlt: string;
   };
   tiktok: {
     eyebrow: string;
@@ -154,6 +160,17 @@ export interface LocalizedContent {
     titleStart: string;
     titleAccent: string;
     copy: string;
+  };
+  author: {
+    eyebrow: string;
+    titleStart: string;
+    titleAccent: string;
+    role: string;
+    p1: string;
+    p2: string;
+    ctaAuthor: string;
+    ctaSite: string;
+    isotipoAlt: string;
   };
   start: {
     eyebrow: string;
@@ -203,6 +220,8 @@ export interface LocalizedContent {
     rights: string;
     backToTop: string;
     backToTopAria: string;
+    designerPrefix: string;
+    designerName: string;
   };
   posts: PostItem[];
   legalDocs: Record<'privacidad' | 'aviso-legal' | 'sitemap', LegalDocument>;
@@ -217,8 +236,10 @@ export const SITE_DATA = {
   tiktokHandle: '@percepcionuniversal',
   links: {
     tiktok: 'https://www.tiktok.com/@percepcionuniversal',
-    amazonBook: 'https://www.amazon.com/dp/B000000000', // Reemplazar con el enlace real de Amazon
-    amazonAuthor: 'https://www.amazon.com/stores/author/B000000000', // Reemplazar con el perfil de autor en Amazon
+    amazonBook:
+      'https://www.amazon.com.au/CLAVE-VIBRACI%C3%93N-CONCIENCIA-CREACI%C3%93N-CONSCIENTE-ebook/dp/B0FXNC6ZQC?ref_=ast_author_mpb',
+    amazonAuthor:
+      'https://www.amazon.com.au/stores/Erick-Navarrete/author/B0F9SJG9Y8?ref=ap_rdr&shoppingPortalEnabled=true',
   },
   assets: {
     darkHorizontal: '/assets/aistudio/image_06103fe9.png',
@@ -226,6 +247,7 @@ export const SITE_DATA = {
     darkIsotipo: '/assets/aistudio/image_44904c40.png',
     lightStacked: '/assets/aistudio/image_c119dd71.png',
     lightIsotipo: '/assets/aistudio/image_1be2b500.png',
+    bookCover: 'https://m.media-amazon.com/images/I/61QvVXCq8IL._SL1500_.jpg',
   },
 } as const;
 
@@ -391,6 +413,150 @@ const ES_POSTS: PostItem[] = [
       {
         type: 'paragraph',
         text: 'No todas las preguntas deben resolverse esta semana. Algunas funcionan mejor cuando las llevas contigo en silencio durante días, observando cómo se transforman tus actos pequeños. Allí, en lo concreto, es donde la filosofía y la espiritualidad se vuelven reales.',
+      },
+    ],
+  },
+  {
+    id: 'post-04',
+    slug: 'el-silencio-como-herramienta-para-escuchar-lo-que-ya-piensas',
+    canonicalSlug: 'el-silencio-como-herramienta-para-escuchar-lo-que-ya-piensas',
+    category: 'Consciencia',
+    readTime: '5 min',
+    date: 'Ensayo 04',
+    publishedAt: '2026-12-18',
+    displayDate: '18 dic 2026',
+    coverImage: '/src/assets/images/essay_silence_cover_1797801561061.jpg',
+    coverAlt: 'Superficie de agua oscura en calma con una sola onda concéntrica bajo la luna',
+    coverCaption: 'En el agua quieta se aprecia cualquier movimiento mínimo.',
+    title: 'El silencio como herramienta para escuchar lo que ya piensas',
+    subtitle:
+      'Quitar el ruido externo no siempre trae paz de inmediato: primero revela la conversación que ya ocurría en segundo plano.',
+    metaDescription:
+      'Por qué evitamos el silencio y cómo usarlo como una herramienta práctica para observar pensamientos repetitivos con mayor claridad.',
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Basta apagar la música, soltar el teléfono y esperar tres minutos en una habitación callada para notar una inquietud sutil. No es aburrimiento: es el sonido de una mente que lleva horas sin espacio para terminar una idea propia.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Rellenamos los huecos pequeños con audio, noticias o conversaciones rápidas porque el silencio nos devuelve frente a nosotros mismos sin intermediarios. Sin embargo, evitar esa escucha no apaga el ruido interno; solo lo vuelve menos visible.',
+      },
+      {
+        type: 'heading',
+        text: 'Lo primero que aparece en la calma',
+      },
+      {
+        type: 'paragraph',
+        text: 'Mucha gente abandona el silencio porque espera serenidad instantánea y encuentra pendientes, juicios o cansancio acumulado. Esa primera ola no significa que estés haciendo algo mal: es exactamente el motivo por el que necesitabas detenerte.',
+      },
+      {
+        type: 'quote',
+        text: 'El silencio no inventa tus pensamientos; simplemente baja el volumen de todo lo que los tapaba.',
+      },
+      {
+        type: 'heading',
+        text: 'Tres gestos breves para practicarlo hoy',
+      },
+      {
+        type: 'list',
+        items: [
+          'Caminar los primeros diez minutos del trayecto sin auriculares.',
+          'Dejar un minuto de pausa real antes de encender la pantalla al despertar.',
+          'Escuchar a alguien sin preparar mentalmente tu respuesta mientras habla.',
+        ],
+      },
+      {
+        type: 'paragraph',
+        text: 'Con la práctica, el silencio deja de sentirse vacío y se convierte en un filtro fino: te permite distinguir qué pensamientos merecen dirección y cuáles solo repetían una costumbre vieja.',
+      },
+    ],
+  },
+  {
+    id: 'post-05',
+    slug: 'memoria-selectiva-como-editamos-el-pasado-sin-darnos-cuenta',
+    canonicalSlug: 'memoria-selectiva-como-editamos-el-pasado-sin-darnos-cuenta',
+    category: 'Percepción',
+    readTime: '6 min',
+    date: 'Ensayo 05',
+    publishedAt: '2026-12-12',
+    displayDate: '12 dic 2026',
+    coverImage: '/src/assets/images/essay_memory_cover_1797801559616.jpg',
+    coverAlt: 'Paneles de vidrio traslúcidos entre niebla suave generando reflejos superpuestos',
+    coverCaption: 'Cada recuerdo es una capa translúcida reinterpretada desde el presente.',
+    title: 'Memoria selectiva: cómo editamos el pasado sin darnos cuenta',
+    subtitle:
+      'No recordamos las escenas como archivos intactos; cada vez que evocamos una etapa la volvemos a escribir desde lo que sentimos hoy.',
+    metaDescription:
+      'Explora cómo funciona la memoria selectiva y por qué revisar las historias que cuentas sobre tu pasado libera tu percepción actual.',
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Cada persona guarda una versión editada de su propia historia. Cuando atravesamos un periodo difícil, los recuerdos parecen alinearse para confirmar que todo siempre fue igual de incierto; en un día sereno, esas mismas escenas se ven más matizadas.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Solemos creer que la memoria actúa como un disco duro fiel. Pero recordar es reconstruir: al sacar un recuerdo a la superficie, lo mezclamos con el estado de ánimo actual, las palabras que escuchamos ayer y la identidad que defendemos ahora.',
+      },
+      {
+        type: 'heading',
+        text: 'Cuando el relato se vuelve identidad',
+      },
+      {
+        type: 'paragraph',
+        text: 'El problema no es recordar mal, sino repetir un resumen rígido sobre nosotros mismos: "siempre me pasa lo mismo", "nunca supe elegir bien", "yo no soy capaz de cambiar". Con el tiempo, la mente descarta los ejemplos que contradicen esa etiqueta.',
+      },
+      {
+        type: 'quote',
+        text: 'Revisar un recuerdo con honestidad no cambia lo que ocurrió, pero sí cambia el peso que le concedes hoy.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Cuando abres tu historia a una segunda mirada, aparecen detalles olvidados: ayudas inesperadas, aprendizajes que pasaron desapercibidos y momentos en los que supiste sostenerte mucho mejor de lo que tu relato actual admite.',
+      },
+    ],
+  },
+  {
+    id: 'post-06',
+    slug: 'habitar-el-presente-cuando-la-mente-siempre-se-adelanta',
+    canonicalSlug: 'habitar-el-presente-cuando-la-mente-siempre-se-adelanta',
+    category: 'Espiritualidad',
+    readTime: '5 min',
+    date: 'Ensayo 06',
+    publishedAt: '2026-12-08',
+    displayDate: '8 dic 2026',
+    coverImage: '/src/assets/images/essay_presence_cover_1797801560670.jpg',
+    coverAlt: 'Un haz de luz natural descendiendo en una estancia minimalista de piedra en penumbra',
+    coverCaption: 'La presencia no exige perfección; solo atención concreta al instante real.',
+    title: 'Habitar el presente cuando la mente siempre se adelanta',
+    subtitle:
+      'La mayor parte del agotamiento diario no nace de lo que ocurre ahora, sino de ensayar diez escenarios futuros antes de que exista el primero.',
+    metaDescription:
+      'Cómo volver al presente con sencillez cuando la mente anticipa escenarios sin descanso, desde una espiritualidad práctica y realista.',
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Planificar es útil; vivir permanentemente tres semanas por delante es agotador. Muchas veces el cuerpo está sentado en una silla tranquila mientras la mente ya discute una conversación hipotética o resuelve un problema que quizá nunca llegue.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Ese adelantamiento constante se disfraza de prudencia. Nos hace sentir que estamos preparando el terreno, cuando en realidad solo estamos perdiendo energía frente a una película imaginaria que cambia cada cinco minutos.',
+      },
+      {
+        type: 'heading',
+        text: 'Volver al cuerpo como ancla',
+      },
+      {
+        type: 'paragraph',
+        text: 'Una espiritualidad aterrizada no combate los pensamientos futuros a la fuerza. Usa puntos de retorno simples y verificables: la temperatura de la taza entre tus manos, el peso de los pies sobre el suelo, el ritmo natural de tu próxima exhalación.',
+      },
+      {
+        type: 'quote',
+        text: 'El futuro pide dirección; solo el presente admite acción real.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Cuando distingues entre preparar el siguiente paso y sufrir por anticipado, recuperas algo valioso: la serenidad de resolver lo que sí existe hoy y dejar descansar lo que todavía no ha nacido.',
       },
     ],
   },
@@ -561,6 +727,150 @@ const EN_POSTS: PostItem[] = [
       },
     ],
   },
+  {
+    id: 'post-04',
+    slug: 'silence-as-a-tool-to-hear-what-you-already-think',
+    canonicalSlug: 'el-silencio-como-herramienta-para-escuchar-lo-que-ya-piensas',
+    category: 'Consciousness',
+    readTime: '5 min',
+    date: 'Essay 04',
+    publishedAt: '2026-12-18',
+    displayDate: 'Dec 18, 2026',
+    coverImage: '/src/assets/images/essay_silence_cover_1797801561061.jpg',
+    coverAlt: 'Still dark water surface with a single concentric ripple under soft moonlight',
+    coverCaption: 'On quiet water, even the smallest movement becomes visible.',
+    title: 'Silence as a tool to hear what you already think',
+    subtitle:
+      'Removing external noise rarely brings instant peace: first it reveals the conversation that was already running in the background.',
+    metaDescription:
+      'Why we avoid silence and how to use quiet pauses as a practical tool to observe recurring thoughts with greater clarity.',
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Turn off the music, set down your phone, and wait three minutes in a quiet room—almost immediately a subtle restlessness rises. It is not boredom; it is the sound of a mind that has gone hours without room to finish a single thought of its own.',
+      },
+      {
+        type: 'paragraph',
+        text: 'We fill every small gap with audio, feeds, or quick chatter because silence returns us to ourselves without buffers. Yet avoiding that listening does not turn off the inner noise; it only hides it from view.',
+      },
+      {
+        type: 'heading',
+        text: 'What arrives first inside stillness',
+      },
+      {
+        type: 'paragraph',
+        text: 'Many people abandon silence because they expect instant serenity and meet unfinished tasks, judgments, or stored fatigue instead. That first wave does not mean you are failing—it is precisely why you needed to pause.',
+      },
+      {
+        type: 'quote',
+        text: 'Silence does not invent your thoughts; it simply lowers the volume of everything covering them.',
+      },
+      {
+        type: 'heading',
+        text: 'Three small gestures to practice today',
+      },
+      {
+        type: 'list',
+        items: [
+          'Walk the first ten minutes of your route without headphones.',
+          'Take one full minute of stillness before unlocking your phone in the morning.',
+          'Listen to someone without rehearsing your reply while they speak.',
+        ],
+      },
+      {
+        type: 'paragraph',
+        text: 'With practice, silence stops feeling empty and turns into a fine lens: it helps you tell which thoughts deserve direction and which ones are merely repeating an old habit.',
+      },
+    ],
+  },
+  {
+    id: 'post-05',
+    slug: 'selective-memory-how-we-edit-the-past-without-noticing',
+    canonicalSlug: 'memoria-selectiva-como-editamos-el-pasado-sin-darnos-cuenta',
+    category: 'Perception',
+    readTime: '6 min',
+    date: 'Essay 05',
+    publishedAt: '2026-12-12',
+    displayDate: 'Dec 12, 2026',
+    coverImage: '/src/assets/images/essay_memory_cover_1797801559616.jpg',
+    coverAlt: 'Translucent vertical glass panels in soft mist with overlapping monochrome reflections',
+    coverCaption: 'Every memory is a translucent layer re-interpreted from the present.',
+    title: 'Selective memory: how we edit the past without noticing',
+    subtitle:
+      'We do not retrieve scenes like untouched files; each time we recall a chapter, we rewrite it through what we feel today.',
+    metaDescription:
+      'Explore how selective memory operates and why re-examining the stories you tell about the past frees your present perception.',
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Every person carries an edited cut of their own history. During hard weeks, memories line up to prove everything was always just as uncertain; on calmer days, those exact same scenes feel far more nuanced.',
+      },
+      {
+        type: 'paragraph',
+        text: 'We like to treat memory as a faithful archive. Yet remembering is reconstructing: when you pull an event back up, you blend it with your current mood, yesterday’s conversations, and the identity you defend right now.',
+      },
+      {
+        type: 'heading',
+        text: 'When a summary becomes identity',
+      },
+      {
+        type: 'paragraph',
+        text: 'The issue is not recalling imperfectly, but repeating rigid verdicts about yourself: "this always happens to me," "I never choose well," "I cannot change." Over time, the mind discards evidence that contradicts that label.',
+      },
+      {
+        type: 'quote',
+        text: 'Re-examining a memory honestly does not alter what happened, yet it shifts how much weight you give it today.',
+      },
+      {
+        type: 'paragraph',
+        text: 'When you invite a second look at your story, overlooked details surface: unexpected kindness, quiet lessons, and moments where you held steady far better than your current narrative admits.',
+      },
+    ],
+  },
+  {
+    id: 'post-06',
+    slug: 'inhabiting-the-present-when-the-mind-keeps-running-ahead',
+    canonicalSlug: 'habitar-el-presente-cuando-la-mente-siempre-se-adelanta',
+    category: 'Spirituality',
+    readTime: '5 min',
+    date: 'Essay 06',
+    publishedAt: '2026-12-08',
+    displayDate: 'Dec 8, 2026',
+    coverImage: '/src/assets/images/essay_presence_cover_1797801560670.jpg',
+    coverAlt: 'A narrow shaft of natural sunlight descending into a tranquil empty stone room',
+    coverCaption: 'Presence does not ask for perfection; only concrete attention to the real moment.',
+    title: 'Inhabiting the present when the mind keeps running ahead',
+    subtitle:
+      'Most daily exhaustion comes not from what is happening now, but from rehearsing ten future scenarios before the first one arrives.',
+    metaDescription:
+      'Practical ways to return to the present when your mind anticipates endlessly, grounded in realistic everyday spirituality.',
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Planning is useful; living permanently three weeks ahead is exhausting. Often the body sits in a quiet chair while the mind is already arguing a hypothetical conversation or solving a crisis that may never materialize.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Constant anticipation disguises itself as prudence. It convinces us we are preparing the ground, when in reality we are draining energy on an imaginary film that rewrites itself every five minutes.',
+      },
+      {
+        type: 'heading',
+        text: 'Returning to the body as an anchor',
+      },
+      {
+        type: 'paragraph',
+        text: 'Grounded spirituality does not fight future thoughts by force. It relies on simple, verifiable return points: the warmth of a cup in your hands, the weight of your feet on the floor, the natural pace of your next exhale.',
+      },
+      {
+        type: 'quote',
+        text: 'The future asks for direction; only the present allows real action.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Once you separate preparing the next step from suffering in advance, you reclaim something rare: the calm to meet what actually exists today and let the rest wait until it arrives.',
+      },
+    ],
+  },
 ];
 
 export const CONTENT: Record<Language, LocalizedContent> = {
@@ -602,6 +912,7 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       { id: 'libro', label: 'La clave de la vibración', shortTitle: 'Libro' },
       { id: 'tiktok', label: 'TikTok', shortTitle: 'TikTok' },
       { id: 'proyecto', label: 'El proyecto', shortTitle: 'Proyecto' },
+      { id: 'autor', label: 'Erick Navarrete', shortTitle: 'Autor' },
       { id: 'empieza', label: 'Empieza hoy', shortTitle: 'Empieza' },
       { id: 'comunidad', label: 'Comunidad', shortTitle: 'Comunidad' },
       { id: 'footer', label: 'Pie editorial', shortTitle: 'Cierre' },
@@ -637,6 +948,9 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       backToBlog: 'Ver todos los ensayos',
       backToHome: 'Volver al inicio',
       emptyCategory: 'Aún no hay ensayos en esta categoría.',
+      featuredLabel: 'Destacado',
+      previewLabel: 'En vista previa',
+      archiveCountLabel: 'ensayos',
     },
     pillars: [
       {
@@ -665,13 +979,18 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       eyebrow: 'Obra destacada',
       titleStart: 'La clave de la ',
       titleAccent: 'vibración',
-      lead: 'Un punto de partida para comprender la relación entre tu estado interno, la forma en que percibes tu entorno y la experiencia que construyes.',
-      copy: 'En esta publicación exploramos la vibración lejos del cliché: no como una promesa vacía, sino como una herramienta práctica para afinar tu atención, ordenar tu mundo interior y transformar tu relación con la realidad.',
-      cta: 'Ver en Amazon →',
-      coverAria: 'Portada 3D de La clave de la vibración',
-      coverTop: 'Percepción Universal · Libro 01',
-      coverLines: ['La clave', 'de la', 'vibración'],
-      coverBottom: 'Edición Amazon',
+      subtitle: 'Conciencia, energía y creación consciente de la realidad',
+      lead: '¿Alguna vez te preguntaste qué significa realmente que “todo vibre”? Lejos de fórmulas mágicas, este libro aterriza la vibración en lo cotidiano: en tus pensamientos repetidos, tus emociones y tus decisiones automáticas.',
+      copy: 'No se trata de “vibrar alto” todo el tiempo, sino de comprender cómo tu estado interno influye en la forma en que percibes, reaccionas y construyes tu realidad.',
+      highlights: [
+        'Vibración y frecuencia vibratoria aplicadas a la vida diaria.',
+        'La relación entre energía, pensamientos, emociones y resultados.',
+        'Coherencia entre lo que piensas, sientes y haces, desde adentro.',
+      ],
+      cta: 'Comprar ahora en Amazon →',
+      coverAria: 'Comprar La clave de la vibración en Amazon',
+      coverAlt:
+        'Portada del libro La clave de la vibración: Conciencia, energía y creación consciente de la realidad',
     },
     tiktok: {
       eyebrow: 'En video',
@@ -685,6 +1004,17 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       titleStart: 'Sobre Percepción ',
       titleAccent: 'Universal.',
       copy: 'Percepción Universal nace como un espacio editorial independiente para investigar cómo construimos nuestra realidad. En una época saturada de respuestas rápidas, preferimos hacer mejores preguntas: unir el análisis lúcido, la observación cotidiana y la espiritualidad con los pies en la tierra en un solo lugar.',
+    },
+    author: {
+      eyebrow: 'Sobre el autor',
+      titleStart: 'Erick ',
+      titleAccent: 'Navarrete.',
+      role: 'Autor de La clave de la vibración · Creador de Percepción Universal',
+      p1: 'Empecé Percepción Universal por una inquietud sencilla: demasiadas veces vivimos en automático, reaccionando a lo que sentimos sin detenernos a observar el filtro desde el que lo interpretamos.',
+      p2: 'Escribo para ordenar esas preguntas en voz alta —sin dogmas ni promesas vacías— y convertir ideas sobre consciencia, energía y espiritualidad práctica en textos claros que puedan acompañarte en lo cotidiano.',
+      ctaAuthor: 'Perfil en Amazon →',
+      ctaSite: 'ericknavarrete.com →',
+      isotipoAlt: 'Isotipo oficial de Percepción Universal junto a la biografía de Erick Navarrete',
     },
     start: {
       eyebrow: 'Empieza hoy',
@@ -735,6 +1065,8 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       rights: 'Todos los derechos reservados.',
       backToTop: 'Volver arriba',
       backToTopAria: 'Volver al inicio de la página',
+      designerPrefix: 'Website diseñada por',
+      designerName: 'Erick',
     },
     posts: ES_POSTS,
     legalDocs: {
@@ -957,6 +1289,7 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       { id: 'libro', label: 'La clave de la vibración', shortTitle: 'Book' },
       { id: 'tiktok', label: 'TikTok', shortTitle: 'TikTok' },
       { id: 'proyecto', label: 'The Project', shortTitle: 'Project' },
+      { id: 'autor', label: 'Erick Navarrete', shortTitle: 'Author' },
       { id: 'empieza', label: 'Start Today', shortTitle: 'Start' },
       { id: 'comunidad', label: 'Community', shortTitle: 'Community' },
       { id: 'footer', label: 'Footer', shortTitle: 'End' },
@@ -992,6 +1325,9 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       backToBlog: 'View all essays',
       backToHome: 'Back to home',
       emptyCategory: 'There are no essays in this category yet.',
+      featuredLabel: 'Featured',
+      previewLabel: 'Previewing',
+      archiveCountLabel: 'essays',
     },
     pillars: [
       {
@@ -1020,13 +1356,18 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       eyebrow: 'Featured Publication',
       titleStart: 'La clave de la ',
       titleAccent: 'vibración',
-      lead: 'A starting point for understanding the link between your internal state, the way you perceive your surroundings, and the experience you build.',
-      copy: 'In this book we explore vibration far from cliché: not as an empty promise, but as a practical tool to sharpen your attention, bring order to your inner world, and transform your relationship with reality.',
-      cta: 'View on Amazon →',
-      coverAria: '3D hardcover of La clave de la vibración',
-      coverTop: 'Percepción Universal · Book 01',
-      coverLines: ['La clave', 'de la', 'vibración'],
-      coverBottom: 'Amazon Edition',
+      subtitle: 'Consciousness, energy, and conscious creation of reality',
+      lead: 'Have you ever wondered what it really means that “everything vibrates”? Far from quick formulas, this book brings vibration down into daily life: your recurring thoughts, your emotions, and your automatic choices.',
+      copy: 'It is not about “vibrating high” all the time, but about understanding how your inner state shapes how you perceive, react, and build your reality.',
+      highlights: [
+        'Vibration and frequency applied to everyday life.',
+        'The real link between energy, thoughts, emotions, and outcomes.',
+        'Coherence between what you think, feel, and do—from within.',
+      ],
+      cta: 'Buy now on Amazon →',
+      coverAria: 'Buy La clave de la vibración on Amazon',
+      coverAlt:
+        'Book cover of La clave de la vibración: Consciousness, energy, and conscious creation of reality',
     },
     tiktok: {
       eyebrow: 'On Video',
@@ -1040,6 +1381,17 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       titleStart: 'About Percepción ',
       titleAccent: 'Universal.',
       copy: 'Percepción Universal began as an independent editorial space dedicated to investigating how we construct reality. In an era crowded with fast answers, we prefer better questions—uniting lucid analysis, daily observation, and grounded spirituality in one quiet place.',
+    },
+    author: {
+      eyebrow: 'About the Author',
+      titleStart: 'Erick ',
+      titleAccent: 'Navarrete.',
+      role: 'Author of La clave de la vibración · Creator of Percepción Universal',
+      p1: 'I started Percepción Universal out of a simple curiosity: too often we live on autopilot, reacting to what we feel without pausing to notice the filter through which we interpret it.',
+      p2: 'I write to organize those questions out loud—without dogma or empty promises—and turn ideas on consciousness, energy, and practical spirituality into clear words you can bring into everyday life.',
+      ctaAuthor: 'Amazon Author Profile →',
+      ctaSite: 'ericknavarrete.com →',
+      isotipoAlt: 'Official Percepción Universal emblem alongside Erick Navarrete bio',
     },
     start: {
       eyebrow: 'Start Today',
@@ -1090,6 +1442,8 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       rights: 'All rights reserved.',
       backToTop: 'Back to top',
       backToTopAria: 'Scroll back to top',
+      designerPrefix: 'Website designed by',
+      designerName: 'Erick',
     },
     posts: EN_POSTS,
     legalDocs: {

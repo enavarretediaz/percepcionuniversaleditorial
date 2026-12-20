@@ -49,7 +49,7 @@ const blogIndexJsonLd = {
       name: SITE_DATA.brandName,
       url: `${baseUrl}/`,
       logo: `${baseUrl}${SITE_DATA.assets.darkStacked}`,
-      sameAs: [SITE_DATA.links.tiktok],
+      sameAs: [SITE_DATA.links.tiktok, SITE_DATA.links.amazonAuthor],
     },
     {
       '@type': 'Blog',
@@ -138,7 +138,7 @@ const routes = [
             name: SITE_DATA.brandName,
             url: `${baseUrl}/`,
             logo: `${baseUrl}${SITE_DATA.assets.darkStacked}`,
-            sameAs: [SITE_DATA.links.tiktok],
+            sameAs: [SITE_DATA.links.tiktok, SITE_DATA.links.amazonAuthor],
           },
           {
             '@type': 'BlogPosting',

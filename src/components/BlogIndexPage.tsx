@@ -15,9 +15,9 @@ interface BlogIndexPageProps {
 }
 
 /**
- * Dedicated SEO-friendly blog archive (/blog/) matching the site's exact
- * open-editorial design language: Lato typography, animated universe backdrop,
- * dual dark/light theme, soft text-layer shadows, and monochrome 16:9 covers.
+ * Dedicated SEO-friendly blog archive (/blog/) with the latest essay highlighted
+ * in the Featured editorial stage at the top and the remaining essays underneath.
+ * Matches the Home showcase interactivity (hover/focus preview & category filter).
  */
 export function BlogIndexPage({
   posts,
@@ -26,20 +26,47 @@ export function BlogIndexPage({
   onSelectPost,
 }: BlogIndexPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('__all__');
+  const [spotlightId, setSpotlightId] = useState<string | null>(null);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(posts.map((p) => p.category)));
-    return unique;
-  }, [posts]);
+  // Always sort newest first so the latest essay is automatically the Featured blog
+  const sortedPosts = useMemo(
+    () =>
+      [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    [posts]
+  );
+
+  const categories = useMemo(
+    () => Array.from(new Set(sortedPosts.map((p) => p.category))),
+    [sortedPosts]
+  );
 
   const filteredPosts = useMemo(() => {
-    if (selectedCategory === '__all__') return posts;
-    return posts.filter((p) => p.category === selectedCategory);
-  }, [posts, selectedCategory]);
+    if (selectedCategory === '__all__') return sortedPosts;
+    return sortedPosts.filter((p) => p.category === selectedCategory);
+  }, [sortedPosts, selectedCategory]);
+
+  // Default featured is the newest post inside the current view (or overall)
+  const defaultFeatured = filteredPosts[0] ?? sortedPosts[0];
+  const restPosts = filteredPosts.slice(1);
+
+  // Interactive preview: hovering/focusing an essay below updates the Featured stage
+  const spotlightPost = useMemo(() => {
+    if (spotlightId) {
+      const match = filteredPosts.find((p) => p.id === spotlightId);
+      if (match) return match;
+    }
+    return defaultFeatured;
+  }, [spotlightId, filteredPosts, defaultFeatured]);
+
+  const isPreviewing =
+    Boolean(spotlightPost) &&
+    Boolean(defaultFeatured) &&
+    spotlightId !== null &&
+    spotlightPost.id !== defaultFeatured.id;
 
   return (
     <main className="relative z-10 pt-[118px] sm:pt-[140px] pb-[96px] px-[6vw]">
-      <div className="w-full max-w-[1120px] mx-auto text-layer">
+      <div className="w-full max-w-[1220px] mx-auto text-layer">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -66,7 +93,7 @@ export function BlogIndexPage({
 
         {/* Archive Header */}
         <header
-          className="pb-11 border-b"
+          className="pb-10 border-b"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <span className="eyebrow mb-5">{copy.blog.archiveEyebrow}</span>
@@ -92,7 +119,10 @@ export function BlogIndexPage({
           >
             <button
               type="button"
-              onClick={() => setSelectedCategory('__all__')}
+              onClick={() => {
+                setSelectedCategory('__all__');
+                setSpotlightId(null);
+              }}
               aria-pressed={selectedCategory === '__all__'}
               className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
                 selectedCategory === '__all__' ? 'active' : ''
@@ -100,18 +130,21 @@ export function BlogIndexPage({
             >
               {copy.blog.allCategories}
               <span className="ml-1.5 opacity-60 tabular-nums">
-                ({posts.length})
+                ({sortedPosts.length})
               </span>
             </button>
 
             {categories.map((category) => {
-              const count = posts.filter((p) => p.category === category).length;
+              const count = sortedPosts.filter((p) => p.category === category).length;
               const isActive = selectedCategory === category;
               return (
                 <button
                   key={category}
                   type="button"
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    setSpotlightId(null);
+                  }}
                   aria-pressed={isActive}
                   className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
                     isActive ? 'active' : ''
@@ -127,8 +160,7 @@ export function BlogIndexPage({
           </div>
         </header>
 
-        {/* Open-Editorial Article List */}
-        {filteredPosts.length === 0 ? (
+        {!spotlightPost ? (
           <p
             className="py-16 text-[1.05rem] font-light body-shadow"
             style={{ color: 'var(--text-secondary)' }}
@@ -136,89 +168,196 @@ export function BlogIndexPage({
             {copy.blog.emptyCategory}
           </p>
         ) : (
-          <section aria-label={copy.blog.breadcrumbBlog}>
-            {filteredPosts.map((post, idx) => {
-              const href = getPostPath(post.id);
-              return (
-                <article
-                  key={post.id}
-                  className="py-10 sm:py-12 border-b"
-                  style={{ borderColor: 'var(--border-subtle)' }}
+          <>
+            {/* 1. FEATURED BLOG STAGE (Latest essay by default) */}
+            <article
+              onMouseLeave={() => setSpotlightId(null)}
+              className="py-12 sm:py-14 border-b"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <div
+                key={spotlightPost.id}
+                className="blog-stage-enter grid grid-cols-1 lg:grid-cols-[1.28fr_1fr] gap-8 lg:gap-12 items-center"
+              >
+                <a
+                  href={getPostPath(spotlightPost.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectPost(spotlightPost.id);
+                  }}
+                  className="blog-cover-frame group relative block overflow-hidden aspect-[16/9] border"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    background: 'var(--bg-surface)',
+                  }}
                 >
-                  <a
-                    href={href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onSelectPost(post.id);
-                    }}
-                    className="blog-archive-row group grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[390px_1fr] gap-7 lg:gap-11 items-center no-underline"
+                  <img
+                    src={spotlightPost.coverImage}
+                    alt={spotlightPost.coverAlt}
+                    width={960}
+                    height={540}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="w-full h-full object-cover block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                  />
+                </a>
+
+                <div className="min-w-0">
+                  <div
+                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-4 text-[0.72rem] font-bold uppercase tracking-[0.18em] body-shadow tabular-nums"
+                    style={{ color: 'var(--text-secondary)' }}
                   >
-                    {/* Monochrome 16:9 Cover */}
-                    <div
-                      className="blog-cover-frame relative overflow-hidden aspect-[16/9] border"
+                    <span
+                      className="px-2.5 py-0.5 border rounded-full tracking-[0.16em]"
                       style={{
-                        borderColor: 'var(--border-subtle)',
-                        background: 'var(--bg-surface)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--text-primary)',
                       }}
                     >
-                      <img
-                        src={post.coverImage}
-                        alt={post.coverAlt}
-                        width={640}
-                        height={360}
-                        fetchPriority={idx === 0 ? 'high' : undefined}
-                        loading={idx === 0 ? undefined : 'lazy'}
-                        decoding="async"
-                        className="w-full h-full object-cover block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-                      />
-                    </div>
+                      {isPreviewing
+                        ? copy.blog.previewLabel
+                        : copy.blog.featuredLabel}
+                    </span>
+                    <span>{spotlightPost.category}</span>
+                    <span aria-hidden="true" className="opacity-45">
+                      ·
+                    </span>
+                    <time dateTime={spotlightPost.publishedAt}>
+                      {spotlightPost.displayDate}
+                    </time>
+                    <span aria-hidden="true" className="opacity-45">
+                      ·
+                    </span>
+                    <span>{spotlightPost.readTime}</span>
+                  </div>
 
-                    {/* Article Summary */}
-                    <div className="min-w-0">
-                      <div
-                        className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-3.5 text-[0.72rem] font-bold uppercase tracking-[0.18em] body-shadow tabular-nums"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        <span>{post.category}</span>
-                        <span aria-hidden="true" className="opacity-45">
-                          ·
-                        </span>
-                        <time dateTime={post.publishedAt}>
-                          {post.displayDate}
-                        </time>
-                        <span aria-hidden="true" className="opacity-45">
-                          ·
-                        </span>
-                        <span>{post.readTime}</span>
-                      </div>
-
-                      <h2
-                        className="title-shadow text-[clamp(1.45rem,2.6vw,2.2rem)] font-black leading-[1.18] tracking-[-0.02em] mb-4 transition-opacity duration-300 group-hover:opacity-88"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        {post.title}
-                      </h2>
-
-                      <p
-                        className="body-shadow text-[0.99rem] sm:text-[1.04rem] font-light leading-[1.7] mb-6 max-w-[600px]"
-                        style={{ color: 'var(--text-body)' }}
-                      >
-                        {post.subtitle}
-                      </p>
-
-                      <span
-                        className="inline-flex items-center gap-2 text-[0.78rem] font-bold uppercase tracking-[0.15em] body-shadow transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        <span>{copy.blog.readEssay}</span>
-                        <ArrowRight size={14} strokeWidth={2} />
-                      </span>
-                    </div>
+                  <a
+                    href={getPostPath(spotlightPost.id)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectPost(spotlightPost.id);
+                    }}
+                    className="no-underline group block"
+                  >
+                    <h2
+                      className="title-shadow text-[clamp(1.75rem,3.1vw,2.75rem)] font-black leading-[1.12] tracking-[-0.025em] mb-4 transition-opacity duration-300 group-hover:opacity-82"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {spotlightPost.title}
+                    </h2>
                   </a>
-                </article>
-              );
-            })}
-          </section>
+
+                  <p
+                    className="body-shadow text-[1rem] sm:text-[1.08rem] font-light leading-[1.72] mb-7 max-w-[540px]"
+                    style={{ color: 'var(--text-body)' }}
+                  >
+                    {spotlightPost.subtitle}
+                  </p>
+
+                  <a
+                    href={getPostPath(spotlightPost.id)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectPost(spotlightPost.id);
+                    }}
+                    className="btn-pu btn-pu-primary btn-pu-sm"
+                  >
+                    <span>{copy.blog.readEssay}</span>
+                    <ArrowRight size={14} strokeWidth={2} />
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            {/* 2. REST OF THE ESSAYS BELOW */}
+            {restPosts.length > 0 && (
+              <section aria-label={copy.blog.breadcrumbBlog}>
+                {restPosts.map((post) => {
+                  const href = getPostPath(post.id);
+                  const isSpotlight = spotlightPost.id === post.id;
+                  return (
+                    <article
+                      key={post.id}
+                      onMouseEnter={() => setSpotlightId(post.id)}
+                      onFocus={() => setSpotlightId(post.id)}
+                      className="py-10 sm:py-12 border-b transition-opacity duration-300"
+                      style={{ borderColor: 'var(--border-subtle)' }}
+                    >
+                      <a
+                        href={href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onSelectPost(post.id);
+                        }}
+                        className="blog-archive-row group grid grid-cols-1 md:grid-cols-[320px_1fr] lg:grid-cols-[380px_1fr] gap-7 lg:gap-11 items-center no-underline"
+                      >
+                        <div
+                          className="blog-cover-frame relative overflow-hidden aspect-[16/9] border"
+                          style={{
+                            borderColor: isSpotlight
+                              ? 'var(--border-strong)'
+                              : 'var(--border-subtle)',
+                            background: 'var(--bg-surface)',
+                          }}
+                        >
+                          <img
+                            src={post.coverImage}
+                            alt={post.coverAlt}
+                            width={640}
+                            height={360}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                          />
+                        </div>
+
+                        <div className="min-w-0">
+                          <div
+                            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-3.5 text-[0.72rem] font-bold uppercase tracking-[0.18em] body-shadow tabular-nums"
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            <span>{post.category}</span>
+                            <span aria-hidden="true" className="opacity-45">
+                              ·
+                            </span>
+                            <time dateTime={post.publishedAt}>
+                              {post.displayDate}
+                            </time>
+                            <span aria-hidden="true" className="opacity-45">
+                              ·
+                            </span>
+                            <span>{post.readTime}</span>
+                          </div>
+
+                          <h3
+                            className="title-shadow text-[clamp(1.4rem,2.5vw,2.15rem)] font-black leading-[1.18] tracking-[-0.02em] mb-4 transition-opacity duration-300 group-hover:opacity-85"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {post.title}
+                          </h3>
+
+                          <p
+                            className="body-shadow text-[0.98rem] sm:text-[1.04rem] font-light leading-[1.7] mb-6 max-w-[600px]"
+                            style={{ color: 'var(--text-body)' }}
+                          >
+                            {post.subtitle}
+                          </p>
+
+                          <span
+                            className="inline-flex items-center gap-2 text-[0.78rem] font-bold uppercase tracking-[0.15em] body-shadow transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            <span>{copy.blog.readEssay}</span>
+                            <ArrowRight size={14} strokeWidth={2} />
+                          </span>
+                        </div>
+                      </a>
+                    </article>
+                  );
+                })}
+              </section>
+            )}
+          </>
         )}
 
         {/* Quiet Bottom Navigation */}

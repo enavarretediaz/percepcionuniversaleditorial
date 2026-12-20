@@ -3,12 +3,17 @@ import { ArrowUp } from 'lucide-react';
 import { UniverseCanvas } from './components/UniverseCanvas';
 import { Header } from './components/Header';
 import { DotNav } from './components/DotNav';
-import { FooterStackedLogo, HeroOrbitalEye } from './components/PercepcionLogo';
+import {
+  AuthorIsotipoFrame,
+  FooterStackedLogo,
+  HeroOrbitalEye,
+} from './components/PercepcionLogo';
 import { BookCover3D } from './components/BookCover3D';
 import { PerceptionLens } from './components/PerceptionLens';
 import { LegalPage } from './components/LegalPage';
 import { BlogIndexPage } from './components/BlogIndexPage';
 import { BlogPostPage } from './components/BlogPostPage';
+import { HomeBlogShowcase } from './components/HomeBlogShowcase';
 import { type DrawerState, EditorialDrawer } from './components/EditorialDrawer';
 import {
   CONTENT,
@@ -200,7 +205,7 @@ export default function App({ initialRoute }: AppProps = {}) {
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.16 }
     );
 
     screens.forEach((s) => io.observe(s));
@@ -424,95 +429,17 @@ export default function App({ initialRoute }: AppProps = {}) {
           </a>
         </section>
 
-        {/* 2. BLOG (Índice tipográfico abierto) */}
+        {/* 2. BLOG (Featured essay + 5 ensayos interactivos con peso visual) */}
         <section
           id="blog"
-          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+          className="screen blog-screen out-down pt-[112px] pb-[84px] px-[6vw]"
         >
-          <div className="w-full max-w-[1220px] mx-auto text-layer">
-            <span className="eyebrow reveal mb-5">{copy.blog.eyebrow}</span>
-            <h2 className="reveal delay-1 title-shadow text-[clamp(2.1rem,4.2vw,3.4rem)] font-black tracking-[-0.025em] mb-3">
-              {copy.blog.titleStart}
-              <span className="accent-it">{copy.blog.titleAccent}</span>
-            </h2>
-            <p
-              className="reveal delay-1 body-shadow max-w-[580px] font-light leading-[1.68]"
-              style={{ color: 'var(--text-body)' }}
-            >
-              {copy.blog.lead}
-            </p>
-
-            <div
-              className="reveal delay-2 mt-[34px] border-t"
-              style={{ borderColor: 'var(--border-subtle)' }}
-            >
-              {copy.posts.map((post) => {
-                const postHref = getPostPath(post.id);
-                return (
-                  <article key={post.id}>
-                    <a
-                      href={postHref}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openPostById(post.id);
-                      }}
-                      className="blog-row-pu grid grid-cols-1 md:grid-cols-[120px_185px_1fr_auto] gap-3 md:gap-6 items-center py-6 px-3 border-b rounded-[6px] no-underline"
-                    >
-                      <div
-                        className="blog-cover-frame hidden md:block overflow-hidden aspect-[16/9] border"
-                        style={{
-                          borderColor: 'var(--border-subtle)',
-                          background: 'var(--bg-surface)',
-                        }}
-                      >
-                        <img
-                          src={post.coverImage}
-                          alt={post.coverAlt}
-                          width={240}
-                          height={135}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover block"
-                        />
-                      </div>
-                      <span
-                        className="body-shadow text-[0.72rem] font-bold tracking-[0.16em] uppercase tabular-nums"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        {post.category} · {post.readTime}
-                      </span>
-                      <h3
-                        className="title-shadow text-[clamp(1.22rem,2.1vw,1.82rem)] font-bold tracking-[-0.02em] leading-[1.22]"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        {post.title}
-                      </h3>
-                      <span
-                        aria-hidden="true"
-                        className="blog-arrow-pu text-[1.3rem] transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] justify-self-end md:justify-self-auto"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        →
-                      </span>
-                    </a>
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="reveal delay-3 mt-8 flex justify-end">
-              <a
-                href="/blog/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToRoute('blog');
-                }}
-                className="btn-pu btn-pu-ghost btn-pu-sm"
-              >
-                {copy.blog.viewAll}
-              </a>
-            </div>
-          </div>
+          <HomeBlogShowcase
+            posts={copy.posts}
+            copy={copy.blog}
+            onSelectPost={openPostById}
+            onGoBlog={() => navigateToRoute('blog')}
+          />
         </section>
 
         {/* 3–5. TRES PILARES FUNDAMENTALES (con pantalla dedicada para el juego tras Pilar 01) */}
@@ -558,40 +485,64 @@ export default function App({ initialRoute }: AppProps = {}) {
           id="libro"
           className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
         >
-          <div className="w-full max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-12 lg:gap-[68px] items-center text-center lg:text-left">
+          <div className="w-full max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-[335px_1fr] gap-12 lg:gap-[72px] items-center text-center lg:text-left">
             <div className="reveal">
               <BookCover3D
                 theme={theme}
                 ariaLabel={copy.book.coverAria}
-                topLabel={copy.book.coverTop}
-                lines={copy.book.coverLines}
-                bottomLabel={copy.book.coverBottom}
+                imageSrc={SITE_DATA.assets.bookCover}
+                imageAlt={copy.book.coverAlt}
+                href={SITE_DATA.links.amazonBook}
               />
             </div>
 
             <div className="text-layer">
-              <span className="eyebrow reveal mb-5">{copy.book.eyebrow}</span>
-              <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,4.5vw,3.7rem)] font-black tracking-[-0.03em] leading-[1.08] mb-[18px]">
+              <span className="eyebrow reveal mb-4">{copy.book.eyebrow}</span>
+              <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,4.5vw,3.7rem)] font-black tracking-[-0.03em] leading-[1.06] mb-3">
                 {copy.book.titleStart}
                 <span className="accent-it">{copy.book.titleAccent}</span>
               </h2>
               <p
-                className="reveal delay-1 body-shadow text-[1.18rem] font-normal mb-[18px] max-w-[590px] mx-auto lg:mx-0 leading-[1.56]"
+                className="reveal delay-1 body-shadow text-[0.8rem] font-bold uppercase tracking-[0.18em] mb-6"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {copy.book.subtitle}
+              </p>
+              <p
+                className="reveal delay-1 body-shadow text-[1.12rem] font-normal mb-4 max-w-[600px] mx-auto lg:mx-0 leading-[1.6]"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {copy.book.lead}
               </p>
               <p
-                className="reveal delay-2 body-shadow max-w-[570px] mx-auto lg:mx-0 mb-[34px] leading-[1.7] font-light"
+                className="reveal delay-2 body-shadow max-w-[580px] mx-auto lg:mx-0 mb-6 leading-[1.7] font-light"
                 style={{ color: 'var(--text-body)' }}
               >
                 {copy.book.copy}
               </p>
+              <ul
+                className="reveal delay-2 list-none max-w-[580px] mx-auto lg:mx-0 mb-8 pt-5 border-t space-y-2.5 text-[0.95rem] font-light text-left"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-body)',
+                }}
+              >
+                {copy.book.highlights.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-3 body-shadow">
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.65em] w-3 h-[1px] shrink-0"
+                      style={{ background: 'var(--text-primary)' }}
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
               <a
                 href={SITE_DATA.links.amazonBook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-pu btn-pu-primary reveal delay-2"
+                className="btn-pu btn-pu-primary reveal delay-3"
               >
                 {copy.book.cta}
               </a>
@@ -644,6 +595,62 @@ export default function App({ initialRoute }: AppProps = {}) {
             >
               {copy.project.copy}
             </p>
+          </div>
+        </section>
+
+        {/* 8b. SOBRE EL AUTOR: ERICK NAVARRETE (isotipo temporal listo para retrato) */}
+        <section
+          id="autor"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+        >
+          <div className="w-full max-w-[1080px] mx-auto grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-12 lg:gap-[72px] items-center text-center lg:text-left">
+            <div className="reveal">
+              <AuthorIsotipoFrame theme={theme} alt={copy.author.isotipoAlt} />
+            </div>
+
+            <div className="text-layer">
+              <span className="eyebrow reveal mb-4">{copy.author.eyebrow}</span>
+              <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,4.6vw,3.9rem)] font-black tracking-[-0.03em] leading-[1.06] mb-3">
+                {copy.author.titleStart}
+                <span className="accent-it">{copy.author.titleAccent}</span>
+              </h2>
+              <p
+                className="reveal delay-1 body-shadow text-[0.78rem] font-bold uppercase tracking-[0.18em] mb-6"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {copy.author.role}
+              </p>
+              <p
+                className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.65vw,1.18rem)] max-w-[600px] mx-auto lg:mx-0 leading-[1.72] font-normal mb-4"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {copy.author.p1}
+              </p>
+              <p
+                className="reveal delay-2 body-shadow max-w-[590px] mx-auto lg:mx-0 leading-[1.75] font-light mb-8"
+                style={{ color: 'var(--text-body)' }}
+              >
+                {copy.author.p2}
+              </p>
+              <div className="reveal delay-3 flex flex-wrap gap-3.5 items-center justify-center lg:justify-start">
+                <a
+                  href={SITE_DATA.links.amazonAuthor}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pu btn-pu-primary btn-pu-sm"
+                >
+                  {copy.author.ctaAuthor}
+                </a>
+                <a
+                  href="https://www.ericknavarrete.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pu btn-pu-ghost btn-pu-sm"
+                >
+                  {copy.author.ctaSite}
+                </a>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -954,6 +961,17 @@ export default function App({ initialRoute }: AppProps = {}) {
                   ·
                 </span>
                 <span>{SITE_DATA.domain}</span>
+                <span aria-hidden="true" className="hidden sm:inline opacity-40">
+                  ·
+                </span>
+                <a
+                  href="https://www.ericknavarrete.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link-pu"
+                >
+                  {copy.footer.designerPrefix} {copy.footer.designerName}
+                </a>
               </div>
 
               <button

@@ -170,3 +170,44 @@ export function FooterStackedLogo({ theme, className = '' }: ThemeLogoProps) {
     />
   );
 }
+
+interface AuthorIsotipoFrameProps {
+  theme: ThemeMode;
+  alt: string;
+}
+
+/**
+ * Refined portrait-proportion medallion displaying the official isotipo
+ * in the About Erick Navarrete section (ready to swap for a real photo later).
+ */
+export function AuthorIsotipoFrame({ theme, alt }: AuthorIsotipoFrameProps) {
+  const src =
+    theme === 'dark' ? SITE_DATA.assets.darkIsotipo : SITE_DATA.assets.lightIsotipo;
+
+  return (
+    <div
+      className="relative mx-auto w-full max-w-[260px] sm:max-w-[300px] aspect-[4/5] rounded-[999px] border flex items-center justify-center p-10 overflow-hidden select-none"
+      style={{
+        borderColor: 'var(--border-subtle)',
+        background:
+          theme === 'dark'
+            ? 'radial-gradient(circle at center, rgba(255,255,255,0.06) 0%, rgba(5,5,7,0.45) 72%)'
+            : 'radial-gradient(circle at center, rgba(255,255,255,0.65) 0%, rgba(231,230,226,0.4) 72%)',
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="orbit-mid absolute inset-4 rounded-full border pointer-events-none opacity-45"
+      />
+      <img
+        src={src}
+        alt={alt}
+        width={240}
+        height={213}
+        loading="lazy"
+        decoding="async"
+        className="isotipo-img relative z-10 w-[78%] h-auto object-contain block"
+      />
+    </div>
+  );
+}
