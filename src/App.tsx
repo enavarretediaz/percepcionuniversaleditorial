@@ -1,1001 +1,985 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { type FormEvent, Fragment, useCallback, useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { UniverseCanvas } from './components/UniverseCanvas';
+import { Header } from './components/Header';
+import { DotNav } from './components/DotNav';
+import { FooterStackedLogo, HeroOrbitalEye } from './components/PercepcionLogo';
+import { BookCover3D } from './components/BookCover3D';
+import { PerceptionLens } from './components/PerceptionLens';
+import { LegalPage } from './components/LegalPage';
+import { BlogIndexPage } from './components/BlogIndexPage';
+import { BlogPostPage } from './components/BlogPostPage';
+import { type DrawerState, EditorialDrawer } from './components/EditorialDrawer';
 import {
-  ArrowDown,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  Copy,
-  Mail,
-  Menu,
-  Moon,
-  Pause,
-  Play,
-  RotateCcw,
-  Sun,
-  X,
-} from 'lucide-react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import {
-  ACTOS_NAV,
-  EJES_LECTURA,
-  OBRAS,
-  PRINCIPIOS_MANIFIESTO,
-  type ObraEditorial,
-} from './data/editorial';
-import { ObraMotifSvg, SolarEyeEmblem } from './components/BrandEmblem';
-import { MasterBookCanvas } from './components/MasterBookCanvas';
-import { ObraModal } from './components/ObraModal';
-import { ContactoModal } from './components/ContactoModal';
+  CONTENT,
+  getPostIdBySlug,
+  getPostPath,
+  type Language,
+  type LegalDocument,
+  type PostItem,
+  SITE_DATA,
+  type ThemeMode,
+} from './data/siteData';
 
-type ThemeMode = 'dark' | 'light';
+const WAITLIST_STORAGE_KEY = 'pu_waitlist_emails';
+const THEME_STORAGE_KEY = 'pu_theme';
+const LANG_STORAGE_KEY = 'pu_lang';
 
-interface EditorialPanelProps {
-  children: React.ReactNode;
-  className?: string;
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'dark';
 }
 
-const EditorialPanel: React.FC<EditorialPanelProps> = ({
-  children,
-  className = '',
-}) => {
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = `${((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100}%`;
-    const y = `${((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100}%`;
-    e.currentTarget.style.setProperty('--mx', x);
-    e.currentTarget.style.setProperty('--my', y);
+function getInitialLang(): Language {
+  if (typeof window === 'undefined') return 'es';
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'es') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'es';
+}
+
+export type AppRoute =
+  | 'home'
+  | 'privacidad'
+  | 'aviso-legal'
+  | 'blog'
+  | `post:${string}`;
+
+function getPathForRoute(route: AppRoute): string {
+  if (route === 'privacidad') return '/politica-de-privacidad/';
+  if (route === 'aviso-legal') return '/aviso-legal/';
+  if (route === 'blog') return '/blog/';
+  if (route.startsWith('post:')) {
+    return getPostPath(route.slice(5));
+  }
+  return '/';
+}
+
+function getRouteFromPath(pathname: string): AppRoute {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/politica-de-privacidad') return 'privacidad';
+  if (clean === '/aviso-legal') return 'aviso-legal';
+  if (clean === '/blog') return 'blog';
+  if (clean.startsWith('/blog/')) {
+    const slug = clean.slice('/blog/'.length);
+    const postId = getPostIdBySlug(slug);
+    return postId ? `post:${postId}` : 'blog';
+  }
+  return 'home';
+}
+
+function getInitialRoute(initialRoute?: AppRoute): AppRoute {
+  if (initialRoute) return initialRoute;
+  if (typeof window === 'undefined') return 'home';
+  return getRouteFromPath(window.location.pathname);
+}
+
+interface AppProps {
+  initialRoute?: AppRoute;
+}
+
+export default function App({ initialRoute }: AppProps = {}) {
+  const [route, setRoute] = useState<AppRoute>(() => getInitialRoute(initialRoute));
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [lang, setLang] = useState<Language>(getInitialLang);
+  const [activeSection, setActiveSection] = useState<string>('inicio');
+  const [drawer, setDrawer] = useState<DrawerState>({ type: 'closed' });
+  const [email, setEmail] = useState('');
+  const [formMsg, setFormMsg] = useState<{
+    kind: 'error' | 'success';
+    email?: string;
+  } | null>(null);
+
+  const copy = CONTENT[lang];
+
+  // Sync Tailwind v4 `.dark` class on <html> + persist theme
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  // Sync <html lang> + persist language
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [lang]);
+
+  const activePostId = route.startsWith('post:') ? route.slice(5) : null;
+  const activePost = activePostId
+    ? copy.posts.find((p) => p.id === activePostId) ?? null
+    : null;
+  const isBlogRoute = route === 'blog' || route.startsWith('post:');
+
+  // Sync route attribute (disables mandatory scroll-snap on reading/legal pages) and browser title
+  useEffect(() => {
+    const routeKind =
+      route === 'home' ? 'home' : isBlogRoute ? 'blog' : 'legal';
+    document.documentElement.setAttribute('data-route', routeKind);
+
+    if (route === 'privacidad') {
+      document.title = `${copy.legalDocs.privacidad.title} — ${SITE_DATA.brandName}`;
+    } else if (route === 'aviso-legal') {
+      document.title = `${copy.legalDocs['aviso-legal'].title} — ${SITE_DATA.brandName}`;
+    } else if (route === 'blog') {
+      document.title = copy.blog.archiveMetaTitle;
+    } else if (activePost) {
+      document.title = `${activePost.title} — ${SITE_DATA.brandName}`;
+    } else {
+      document.title =
+        lang === 'es'
+          ? 'Percepción Universal — Ensayos y consciencia diaria'
+          : 'Percepción Universal — Essays and daily consciousness';
+    }
+  }, [route, isBlogRoute, activePost, lang, copy.legalDocs, copy.blog.archiveMetaTitle]);
+
+  // Listen to browser back/forward navigation
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(getRouteFromPath(window.location.pathname));
+      setDrawer({ type: 'closed' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Real enter/exit animations (.in-view, .out-up, .out-down) for screens & footer
+  useEffect(() => {
+    const screens = Array.from(document.querySelectorAll<HTMLElement>('.screen'));
+    if (!screens.length) return;
+
+    if (route !== 'home') {
+      // On legal pages, only the footer uses .screen; observe it smoothly without locking out-down
+      screens.forEach((s) => {
+        s.classList.remove('out-up', 'out-down');
+        s.classList.add('in-view');
+      });
+      return;
+    }
+
+    screens[0].classList.add('in-view');
+    for (let i = 1; i < screens.length; i++) {
+      screens[i].classList.add('out-down');
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) {
+            el.classList.add('in-view');
+            el.classList.remove('out-up', 'out-down');
+            if (el.id) setActiveSection(el.id);
+          } else {
+            el.classList.remove('in-view');
+            if (entry.boundingClientRect.top < 0) {
+              el.classList.add('out-up');
+              el.classList.remove('out-down');
+            } else {
+              el.classList.add('out-down');
+              el.classList.remove('out-up');
+            }
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    screens.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, [route]);
+
+  const navigateToRoute = useCallback((nextRoute: AppRoute, hash?: string) => {
+    const routePath = getPathForRoute(nextRoute);
+    const targetPath = routePath + (hash ? `#${hash}` : '');
+    if (window.location.pathname !== routePath || hash) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setDrawer({ type: 'closed' });
+    setRoute(nextRoute);
+
+    if (nextRoute === 'home' && hash) {
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const navigateTo = useCallback(
+    (id: string) => {
+      if (route !== 'home') {
+        if (id === 'inicio') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        navigateToRoute('home', id);
+        return;
+      }
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [route, navigateToRoute]
+  );
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const openPostById = useCallback(
+    (postId: string) => {
+      navigateToRoute(`post:${postId}`);
+    },
+    [navigateToRoute]
+  );
+
+  const openPost = useCallback(
+    (post: PostItem) => {
+      openPostById(post.id);
+    },
+    [openPostById]
+  );
+
+  const openLegal = useCallback(
+    (docId: LegalDocument['id']) => {
+      if (docId === 'privacidad' || docId === 'aviso-legal') {
+        navigateToRoute(docId);
+        return;
+      }
+      setDrawer({ type: 'legal', docId });
+    },
+    [navigateToRoute]
+  );
+
+  const closeDrawer = useCallback(() => {
+    setDrawer({ type: 'closed' });
+  }, []);
+
+  const handleWaitlistSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setFormMsg({ kind: 'error' });
+      return;
+    }
+
+    try {
+      const saved = localStorage.getItem(WAITLIST_STORAGE_KEY);
+      const list = saved ? (JSON.parse(saved) as string[]) : [];
+      if (!list.includes(cleaned.toLowerCase())) {
+        list.push(cleaned.toLowerCase());
+        localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(list));
+      }
+    } catch {
+      // Ignore storage errors gracefully
+    }
+
+    setFormMsg({ kind: 'success', email: cleaned });
+    setEmail('');
   };
 
   return (
     <div
-      onPointerMove={handlePointerMove}
-      className={`pu-spotlight-panel pointer-events-auto border border-[var(--pu-border)] p-7 sm:p-10 lg:p-12 transition-colors duration-300 ${className}`}
+      className="relative min-h-screen overflow-x-clip transition-colors duration-500"
       style={{
-        backgroundColor: 'var(--pu-panel)',
-        boxShadow: 'var(--pu-shadow-panel)',
+        backgroundColor: 'var(--bg-deep)',
+        color: 'var(--text-primary)',
       }}
     >
-      {children}
-    </div>
-  );
-};
+      {/* Universo animado fijo (3 capas parallax + partículas fugaces, sin ruido/grain) */}
+      <UniverseCanvas theme={theme} />
 
-export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>('dark');
-  const [activeObra, setActiveObra] = useState<ObraEditorial>(OBRAS[0]);
-  const [activeManifestoPage, setActiveManifestoPage] = useState<number | null>(
-    null
-  );
-  const [activeEjeId, setActiveEjeId] = useState<string>(EJES_LECTURA[0].id);
-  const [motionPaused, setMotionPaused] = useState(false);
-  const [resetSignal, setResetSignal] = useState(0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      {/* Header full width centrado con logo oficial, switch ES/EN, tema claro/oscuro y CTA Comunidad */}
+      <Header
+        activeSection={activeSection}
+        isBlogRoute={isBlogRoute}
+        onNavigate={navigateTo}
+        onNavigateBlog={() => navigateToRoute('blog')}
+        onGoHome={() => navigateToRoute('home')}
+        lang={lang}
+        onChangeLang={setLang}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        copy={copy}
+      />
 
-  const [modalObra, setModalObra] = useState<ObraEditorial | null>(null);
-  const [contactoOpen, setContactoOpen] = useState(false);
-  const [contactoAsunto, setContactoAsunto] = useState('Consulta editorial');
-  const [correoCopiadoFooter, setCorreoCopiadoFooter] = useState(false);
-
-  // Live telemetry from 3D stage
-  const [bookAngleDeg, setBookAngleDeg] = useState(0);
-  const [currentActIndex, setCurrentActIndex] = useState(0);
-
-  const progressBarRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute(
-      'data-motion',
-      motionPaused ? 'paused' : 'active'
-    );
-  }, [motionPaused]);
-
-  // Top scroll progress bar + masked headline reveals
-  useEffect(() => {
-    const updateProgress = () => {
-      if (!progressBarRef.current) return;
-      const maxScroll = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        1
-      );
-      const pct = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-      progressBarRef.current.style.transform = `scaleX(${pct})`;
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
-
-    const reveals = Array.from(
-      document.querySelectorAll<HTMLElement>('.pu-mask-reveal')
-    );
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    if (prefersReduced || !('IntersectionObserver' in window)) {
-      reveals.forEach((el) => el.setAttribute('data-visible', 'true'));
-      return () => {
-        window.removeEventListener('scroll', updateProgress);
-        window.removeEventListener('resize', updateProgress);
-      };
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.setAttribute('data-visible', 'true');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.14 }
-    );
-    reveals.forEach((el) => observer.observe(el));
-
-    return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-      observer.disconnect();
-    };
-  }, []);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
-  const scrollToAct = (id: string) => {
-    setMobileMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleSelectObra = (obra: ObraEditorial) => {
-    setActiveObra(obra);
-    setActiveEjeId(obra.ejeId);
-  };
-
-  const copiarCorreoFooter = async () => {
-    try {
-      await navigator.clipboard.writeText('enavarretediaz@gmail.com');
-      setCorreoCopiadoFooter(true);
-      window.setTimeout(() => setCorreoCopiadoFooter(false), 2400);
-    } catch {
-      setCorreoCopiadoFooter(false);
-    }
-  };
-
-  const activeEje =
-    EJES_LECTURA.find((e) => e.id === activeEjeId) || EJES_LECTURA[0];
-  const ejeObras = OBRAS.filter((o) => activeEje.obrasIds.includes(o.id));
-  const ejeNuance =
-    theme === 'dark' ? activeEje.nuanceDark : activeEje.nuanceLight;
-
-  return (
-    <MotionConfig reducedMotion={motionPaused ? 'always' : 'user'}>
-      <div className="relative min-h-screen bg-[var(--pu-bg)] text-[var(--pu-ink)]">
-        {/* ESCENARIO 3D PERSISTENTE A PANTALLA COMPLETA */}
-        <MasterBookCanvas
-          theme={theme}
-          activeObra={activeObra}
-          activeManifestoPage={activeManifestoPage}
-          motionPaused={motionPaused}
-          resetSignal={resetSignal}
-          onTelemetryChange={(deg, actIdx) => {
-            setBookAngleDeg(deg);
-            setCurrentActIndex(actIdx);
-          }}
+      {/* Navegador lateral de puntos (solo en portada) */}
+      {route === 'home' && (
+        <DotNav
+          sections={copy.sections}
+          activeSection={activeSection}
+          onNavigate={navigateTo}
+          ariaLabel={copy.meta.dotNavAria}
+          goToPrefix={copy.meta.dotNavGoTo}
         />
+      )}
 
-        {/* BARRA SUPERIOR CONTINUA DE PROGRESO */}
-        <div
-          className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent"
-          aria-hidden="true"
+      {route === 'privacidad' || route === 'aviso-legal' ? (
+        <LegalPage
+          doc={copy.legalDocs[route]}
+          lang={lang}
+          onGoHome={() => navigateToRoute('home')}
+          onNavigateLegal={(docId) => navigateToRoute(docId)}
+        />
+      ) : route === 'blog' ? (
+        <BlogIndexPage
+          posts={copy.posts}
+          copy={copy}
+          onGoHome={() => navigateToRoute('home')}
+          onSelectPost={openPostById}
+        />
+      ) : activePost ? (
+        <BlogPostPage
+          post={activePost}
+          allPosts={copy.posts}
+          copy={copy}
+          onGoHome={() => navigateToRoute('home')}
+          onGoBlog={() => navigateToRoute('blog')}
+          onSelectPost={openPostById}
+        />
+      ) : (
+      <main>
+        {/* 1. HERO MONUMENTAL */}
+        <section
+          id="inicio"
+          className="screen in-view pt-24 pb-14 px-[6vw]"
         >
-          <div
-            ref={progressBarRef}
-            className="h-full w-full origin-left bg-[var(--pu-accent)]"
-            style={{ transform: 'scaleX(0)' }}
-          />
-        </div>
-
-        {/* CABECERA FIJA MINIMALISTA */}
-        <header
-          className="fixed top-0 left-0 right-0 z-40 border-b border-[var(--pu-border)] transition-colors duration-300"
-          style={{ backgroundColor: 'var(--pu-header-bg)' }}
-        >
-          <div className="mx-auto flex h-16 sm:h-[70px] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-10">
-            {/* Zona 1: Marca PU. · PERCEPCIÓN UNIVERSAL */}
-            <a
-              href="#acto-1"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToAct('acto-1');
-              }}
-              className="inline-flex items-center gap-3 text-[var(--pu-ink-strong)] whitespace-nowrap shrink-0"
-            >
-              <SolarEyeEmblem size={28} className="text-[var(--pu-accent)]" />
-              <span className="text-xs sm:text-sm font-bold tracking-[0.18em] uppercase">
-                PU. · PERCEPCIÓN UNIVERSAL
-              </span>
-            </a>
-
-            {/* Zona 2: Enlaces de los 6 actos */}
-            <nav
-              aria-label="Navegación por actos"
-              className="hidden xl:flex items-center gap-6 text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-secondary)]"
-            >
-              {ACTOS_NAV.map((acto, idx) => (
+          <div className="w-full max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-[1.12fr_0.88fr] gap-12 items-center text-center lg:text-left">
+            <div className="text-layer">
+              <span className="eyebrow reveal mb-5">{copy.hero.eyebrow}</span>
+              <h1 className="reveal delay-1 title-shadow text-[clamp(2.55rem,5.4vw,4.75rem)] font-black leading-[1.06] tracking-[-0.025em] mb-[26px]">
+                {copy.hero.titleStart}
+                <span className="accent-it">{copy.hero.titleAccent}</span>
+              </h1>
+              <p
+                className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.55vw,1.18rem)] max-w-[540px] mx-auto lg:mx-0 leading-[1.72] mb-10 font-light"
+                style={{ color: 'var(--text-body)' }}
+              >
+                {copy.hero.lead}
+              </p>
+              <div className="reveal delay-3 flex flex-wrap gap-4 items-center justify-center lg:justify-start">
                 <a
-                  key={acto.id}
-                  href={`#${acto.id}`}
+                  href="#blog"
                   onClick={(e) => {
                     e.preventDefault();
-                    scrollToAct(acto.id);
+                    navigateTo('blog');
                   }}
-                  data-active={currentActIndex === idx ? 'true' : 'false'}
-                  className="nav-underline py-1 hover:text-[var(--pu-ink-strong)] transition-colors whitespace-nowrap shrink-0"
+                  className="btn-pu btn-pu-primary"
                 >
-                  {acto.etiquetaNav}
+                  {copy.hero.ctaPrimary}
                 </a>
-              ))}
-            </nav>
+                <a
+                  href="#libro"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('libro');
+                  }}
+                  className="btn-pu btn-pu-ghost"
+                >
+                  {copy.hero.ctaSecondary}
+                </a>
+              </div>
+            </div>
 
-            {/* Zona 3: Conmutador de tema (#191919 / #FFFFFF) + menú móvil */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={
-                  theme === 'dark'
-                    ? 'Cambiar a modo claro (#FFFFFF)'
-                    : 'Cambiar a modo oscuro (#191919)'
-                }
-                className="pu-magnetic inline-flex items-center gap-2 border border-[var(--pu-border)] bg-[var(--pu-panel-solid)] px-3.5 py-2 text-[11px] font-bold tracking-[0.13em] uppercase text-[var(--pu-ink-strong)] hover:border-[var(--pu-accent)] cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {theme === 'dark' ? (
-                  <>
-                    <Sun
-                      className="h-3.5 w-3.5 text-[var(--pu-accent)]"
-                      aria-hidden="true"
-                    />
-                    <span className="hidden sm:inline">Oscuro · #191919</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon
-                      className="h-3.5 w-3.5 text-[var(--pu-accent)]"
-                      aria-hidden="true"
-                    />
-                    <span className="hidden sm:inline">Claro · #FFFFFF</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-expanded={mobileMenuOpen}
-                aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-                className="xl:hidden inline-flex h-10 w-10 items-center justify-center border border-[var(--pu-border)] text-[var(--pu-ink-strong)] cursor-pointer"
-              >
-                {mobileMenuOpen ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
+            {/* Isotipo oficial PU orbital (PNG oficial + 3 anillos + halo + lerp) */}
+            <div className="reveal delay-1">
+              <HeroOrbitalEye theme={theme} alt={copy.hero.isotipoAlt} />
             </div>
           </div>
 
-          {/* Drawer móvil / tablet */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.nav
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                aria-label="Menú por actos"
-                className="xl:hidden overflow-hidden border-t border-[var(--pu-border)] bg-[var(--pu-bg)] px-6 py-5 flex flex-col gap-3"
-              >
-                {ACTOS_NAV.map((acto) => (
-                  <a
-                    key={acto.id}
-                    href={`#${acto.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToAct(acto.id);
-                    }}
-                    className="py-2 text-xs font-bold tracking-[0.16em] uppercase text-[var(--pu-ink-strong)] border-b border-[var(--pu-border)]"
-                  >
-                    {acto.etiquetaNav}
-                  </a>
-                ))}
-              </motion.nav>
-            )}
-          </AnimatePresence>
-        </header>
+          <a
+            href="#blog"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('blog');
+            }}
+            aria-label={copy.hero.scrollAria}
+            className="hidden sm:flex absolute bottom-7 left-1/2 -translate-x-1/2 flex-col items-center gap-2.5 text-[0.68rem] tracking-[0.24em] uppercase transition-colors z-20 body-shadow"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <span>{copy.hero.scrollLabel}</span>
+            <span className="scroll-line" />
+          </a>
+        </section>
 
-        {/* INDICADOR LATERAL DERECHO DE PROGRESO POR ACTOS */}
-        <aside
-          aria-label="Progreso por actos"
-          className="pointer-events-auto fixed right-5 top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col items-end gap-3"
+        {/* 2. BLOG (Índice tipográfico abierto) */}
+        <section
+          id="blog"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
         >
-          {ACTOS_NAV.map((acto, idx) => {
-            const isCurrent = currentActIndex === idx;
-            return (
-              <button
-                key={acto.id}
-                type="button"
-                onClick={() => scrollToAct(acto.id)}
-                className="group flex items-center gap-2.5 text-right cursor-pointer py-0.5"
-                aria-label={`Ir a ${acto.etiquetaNav}`}
-              >
-                <span
-                  className={`text-[10px] font-bold tracking-[0.18em] uppercase transition-opacity duration-200 ${
-                    isCurrent
-                      ? 'opacity-100 text-[var(--pu-accent)]'
-                      : 'opacity-0 group-hover:opacity-80 text-[var(--pu-ink-secondary)]'
-                  }`}
-                >
-                  {acto.romano} · {acto.nombreActo}
-                </span>
-                <span
-                  className={`block h-[1px] transition-all duration-300 ${
-                    isCurrent
-                      ? 'w-7 bg-[var(--pu-accent)]'
-                      : 'w-3 bg-[var(--pu-border-strong)] group-hover:w-5'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* TELEMETRÍA DISCRETA DEL ÁNGULO 3D + CONTROLES FLOTANTES */}
-        <div className="pointer-events-none fixed bottom-5 left-5 right-5 sm:left-10 sm:right-10 z-30 flex flex-wrap items-center justify-between gap-3">
-          <div
-            className="pointer-events-auto inline-flex items-center gap-3 border border-[var(--pu-border)] px-3.5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase text-[var(--pu-ink-muted)]"
-            style={{ backgroundColor: 'var(--pu-panel)' }}
-          >
-            <span className="text-[var(--pu-accent)]">
-              Acto {ACTOS_NAV[currentActIndex]?.romano || 'I'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums text-[var(--pu-ink-strong)]">
-              Ángulo {String(bookAngleDeg).padStart(3, '0')}°
-            </span>
-            <span className="hidden sm:inline" aria-hidden="true">
-              ·
-            </span>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={activeObra.id}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.22 }}
-                className="hidden sm:inline truncate max-w-[180px]"
-              >
-                {activeObra.titulo}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-
-          <div className="pointer-events-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setResetSignal((n) => n + 1);
-                setActiveManifestoPage(null);
-              }}
-              className="pu-magnetic inline-flex items-center gap-1.5 border border-[var(--pu-border)] px-3 py-2 text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-secondary)] hover:text-[var(--pu-ink-strong)] hover:border-[var(--pu-border-strong)] cursor-pointer whitespace-nowrap"
-              style={{ backgroundColor: 'var(--pu-panel)' }}
+          <div className="w-full max-w-[1220px] mx-auto text-layer">
+            <span className="eyebrow reveal mb-5">{copy.blog.eyebrow}</span>
+            <h2 className="reveal delay-1 title-shadow text-[clamp(2.1rem,4.2vw,3.4rem)] font-black tracking-[-0.025em] mb-3">
+              {copy.blog.titleStart}
+              <span className="accent-it">{copy.blog.titleAccent}</span>
+            </h2>
+            <p
+              className="reveal delay-1 body-shadow max-w-[580px] font-light leading-[1.68]"
+              style={{ color: 'var(--text-body)' }}
             >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Restablecer 3D</span>
-            </button>
+              {copy.blog.lead}
+            </p>
 
-            <button
-              type="button"
-              onClick={() => setMotionPaused((p) => !p)}
-              aria-pressed={motionPaused}
-              className="pu-magnetic inline-flex items-center gap-1.5 border border-[var(--pu-border)] px-3 py-2 text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-secondary)] hover:text-[var(--pu-ink-strong)] hover:border-[var(--pu-border-strong)] cursor-pointer whitespace-nowrap"
-              style={{ backgroundColor: 'var(--pu-panel)' }}
+            <div
+              className="reveal delay-2 mt-[34px] border-t"
+              style={{ borderColor: 'var(--border-subtle)' }}
             >
-              {motionPaused ? (
-                <>
-                  <Play className="h-3 w-3" aria-hidden="true" />
-                  <span>Reanudar</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3" aria-hidden="true" />
-                  <span>Pausar</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* RECORRIDO NARRATIVO EN 6 ACTOS SOBRE EL ESCENARIO 3D */}
-        <main
-          id="scroll-story-container"
-          className="relative z-10 pointer-events-none"
-        >
-          {/* ACTO I — PORTADA */}
-          <section
-            id="acto-1"
-            className="min-h-[100svh] flex items-center pt-24 pb-20 px-5 sm:px-10"
-          >
-            <div className="mx-auto w-full max-w-[1440px]">
-              <EditorialPanel className="max-w-xl">
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center gap-3 text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--pu-accent)]"
-                >
-                  <SolarEyeEmblem size={26} animate />
-                  <span>ACTO I · PORTADA</span>
-                </motion.div>
-
-                <motion.h1
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.72,
-                    delay: 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-6 text-balance text-3xl sm:text-5xl lg:text-[3.35rem] font-black tracking-[-0.025em] leading-[1.04] text-[var(--pu-ink-strong)]"
-                >
-                  Lecturas para habitar el presente y expandir la consciencia.
-                </motion.h1>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.72,
-                    delay: 0.16,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-6 text-base sm:text-lg font-light leading-relaxed text-[var(--pu-ink-secondary)]"
-                >
-                  Percepción Universal es un espacio editorial dedicado a explorar la relación entre mente, emoción, vínculo y realidad. Libros que invitan a observar lo que pasa por dentro, soltar el piloto automático y vivir con mayor claridad.
-                </motion.p>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.68,
-                    delay: 0.24,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-8 flex flex-wrap items-center gap-4"
-                >
-                  <button
-                    type="button"
-                    onClick={() => scrollToAct('acto-3')}
-                    className="pu-magnetic inline-flex items-center gap-2.5 bg-[var(--pu-ink-strong)] px-6 py-3.5 text-xs font-bold tracking-[0.16em] uppercase text-[var(--pu-bg)] hover:bg-[var(--pu-accent)] hover:text-[#191919] cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Explorar las obras</span>
-                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollToAct('acto-2')}
-                    className="pu-magnetic inline-flex items-center gap-2 border border-[var(--pu-border-strong)] px-5 py-3.5 text-xs font-bold tracking-[0.16em] uppercase text-[var(--pu-ink-strong)] hover:border-[var(--pu-accent)] hover:text-[var(--pu-accent)] cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Leer el manifiesto</span>
-                  </button>
-                </motion.div>
-
-                <p className="mt-7 pt-5 border-t border-[var(--pu-border)] text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-muted)]">
-                  Arrastra el libro 3D en cualquier momento · Edición activa:{' '}
-                  {activeObra.titulo}
-                </p>
-              </EditorialPanel>
-            </div>
-          </section>
-
-          {/* ACTO II — MANIFIESTO EDITORIAL (APERTURA DE PÁGINAS 3D) */}
-          <section
-            id="acto-2"
-            className="min-h-[125svh] flex items-center py-28 px-5 sm:px-10"
-          >
-            <div className="mx-auto w-full max-w-[1440px]">
-              <EditorialPanel className="max-w-2xl">
-                <span className="block text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--pu-accent)]">
-                  ACTO II · MANIFIESTO EDITORIAL
-                </span>
-
-                <h2 className="pu-mask-reveal mt-5 text-balance text-2xl sm:text-4xl lg:text-[2.65rem] font-black tracking-[-0.02em] leading-[1.08] text-[var(--pu-ink-strong)]">
-                  No se trata de escapar del mundo, sino de aprender a mirarlo distinto
-                </h2>
-
-                <div
-                  className="pu-mask-reveal mt-6 space-y-4 text-sm sm:text-base font-light leading-relaxed text-[var(--pu-ink-secondary)]"
-                  style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
-                >
-                  <p>
-                    En Percepción Universal entendemos la escritura como un puente entre la experiencia humana real y una mirada más amplia de la existencia. Creemos que los grandes cambios no nacen de fórmulas mágicas ni de promesas lejanas, sino de la atención puesta en lo cotidiano: en cómo pensamos, cómo sentimos, cómo amamos y cómo habitamos cada instante.
-                  </p>
-                  <p>
-                    Nuestros textos cruzan introspección, filosofía, vínculos, tiempo, energía y conciencia desde un lugar honesto y cercano. No buscan darte respuestas cerradas, sino abrir preguntas que te devuelvan a tu propio eje.
-                  </p>
-                </div>
-
-                {/* Tres principios interactivos que voltean las 3 páginas interiores 3D */}
-                <div className="mt-8 pt-7 border-t border-[var(--pu-border)] space-y-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[var(--pu-ink-muted)]">
-                      Hojear los tres principios en el libro 3D
-                    </span>
-                    {activeManifestoPage !== null && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveManifestoPage(null)}
-                        className="text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--pu-accent)] hover:underline cursor-pointer"
-                      >
-                        Sincronizar con scroll
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {PRINCIPIOS_MANIFIESTO.map((p) => {
-                      const selected = activeManifestoPage === p.index;
-                      return (
-                        <button
-                          key={p.numero}
-                          type="button"
-                          onClick={() => setActiveManifestoPage(p.index)}
-                          className="relative w-full text-left border border-[var(--pu-border)] p-4 transition-colors duration-200 cursor-pointer hover:border-[var(--pu-border-strong)]"
-                        >
-                          {selected && (
-                            <motion.div
-                              layoutId="manifesto-active-highlight"
-                              transition={{
-                                type: 'spring',
-                                stiffness: 320,
-                                damping: 32,
-                              }}
-                              className="pointer-events-none absolute inset-0 border border-[var(--pu-accent)] bg-[var(--pu-accent-soft)]"
-                            />
-                          )}
-                          <div className="relative z-10 flex items-center justify-between gap-3">
-                            <span className="text-xs font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-strong)]">
-                              <span className="text-[var(--pu-accent)] tabular-nums mr-2">
-                                {p.numero}
-                              </span>
-                              {p.titulo}
-                            </span>
-                            <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-muted)] whitespace-nowrap">
-                              {selected ? 'Página abierta' : 'Voltear página'}
-                            </span>
-                          </div>
-                          <p className="relative z-10 mt-2 text-xs sm:text-sm leading-relaxed text-[var(--pu-ink-secondary)]">
-                            {p.descripcion}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </EditorialPanel>
-            </div>
-          </section>
-
-          {/* ACTO III — DISEÑO DEL LOMO (90°) & CATÁLOGO EN VIVO (PANEL A LA DERECHA) */}
-          <section
-            id="acto-3"
-            className="min-h-[125svh] flex items-center py-28 px-5 sm:px-10"
-          >
-            <div className="mx-auto w-full max-w-[1440px] flex justify-end">
-              <EditorialPanel className="w-full max-w-2xl">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--pu-accent)]">
-                    ACTO III · LOMO Y CATÁLOGO DE OBRAS
-                  </span>
-                  <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-muted)]">
-                    5 ediciones · Cambio 3D en vivo
-                  </span>
-                </div>
-
-                <h2 className="pu-mask-reveal mt-5 text-balance text-2xl sm:text-4xl font-black tracking-[-0.02em] leading-[1.08] text-[var(--pu-ink-strong)]">
-                  Cinco obras para vestir el libro y explorar por dentro.
-                </h2>
-
-                <p
-                  className="pu-mask-reveal mt-3 text-sm leading-relaxed text-[var(--pu-ink-secondary)]"
-                  style={{ '--reveal-delay': '90ms' } as React.CSSProperties}
-                >
-                  Selecciona cualquier título para transformar en tiempo real la portada, el lomo y la contraportada del volumen 3D, o abre su ficha completa.
-                </p>
-
-                <div className="mt-7 divide-y divide-[var(--pu-border)] border-y border-[var(--pu-border)]">
-                  {OBRAS.map((obra) => {
-                    const isActive = obra.id === activeObra.id;
-                    return (
-                      <div key={obra.id} className="relative py-4 sm:py-5">
-                        {isActive && (
-                          <motion.div
-                            layoutId="obra-active-bg"
-                            transition={{
-                              type: 'spring',
-                              stiffness: 300,
-                              damping: 32,
-                            }}
-                            className="pointer-events-none absolute inset-y-0 -inset-x-3 bg-[var(--pu-accent-soft)]"
-                          />
-                        )}
-                        <div className="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                          <button
-                            type="button"
-                            onClick={() => handleSelectObra(obra)}
-                            className="text-left flex-1 cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-2.5 text-[11px] font-bold tracking-[0.16em] uppercase text-[var(--pu-ink-muted)]">
-                              <span className="tabular-nums text-[var(--pu-accent)]">
-                                {obra.numero}
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span>{obra.coleccion}</span>
-                              {isActive && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-[var(--pu-ink-strong)]">
-                                    En escena 3D
-                                  </span>
-                                </>
-                              )}
-                            </div>
-                            <h3 className="mt-1.5 text-lg sm:text-xl font-bold tracking-[-0.015em] text-[var(--pu-ink-strong)] group-hover:text-[var(--pu-accent)] transition-colors">
-                              {obra.titulo}
-                            </h3>
-                            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[var(--pu-ink-secondary)]">
-                              {obra.sinopsis}
-                            </p>
-                          </button>
-
-                          <div className="flex sm:flex-col items-center sm:items-end gap-2 shrink-0 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                handleSelectObra(obra);
-                                setModalObra(obra);
-                              }}
-                              className="pu-magnetic inline-flex items-center gap-1.5 border border-[var(--pu-border-strong)] px-3 py-2 text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--pu-ink-strong)] hover:border-[var(--pu-accent)] hover:text-[var(--pu-accent)] cursor-pointer whitespace-nowrap"
-                            >
-                              <BookOpen
-                                className="h-3 w-3"
-                                aria-hidden="true"
-                              />
-                              <span>Leer ficha</span>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </EditorialPanel>
-            </div>
-          </section>
-
-          {/* ACTO IV — PERSPECTIVA ORBITAL Y EJES DE LECTURA */}
-          <section
-            id="acto-4"
-            className="min-h-[115svh] flex items-center py-28 px-5 sm:px-10"
-          >
-            <div className="mx-auto w-full max-w-[1440px]">
-              <EditorialPanel className="max-w-2xl">
-                <span className="block text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--pu-accent)]">
-                  ACTO IV · ÓRBITA EDITORIAL Y EJES DE LECTURA
-                </span>
-
-                <h2 className="pu-mask-reveal mt-5 text-balance text-2xl sm:text-4xl font-black tracking-[-0.02em] leading-[1.08] text-[var(--pu-ink-strong)]">
-                  Territorios temáticos que orbitan una misma pregunta.
-                </h2>
-
-                {/* Tabs de los 4 ejes */}
-                <div className="mt-7 grid grid-cols-2 gap-2">
-                  {EJES_LECTURA.map((eje) => {
-                    const selected = eje.id === activeEje.id;
-                    return (
-                      <button
-                        key={eje.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveEjeId(eje.id);
-                          const firstObra = OBRAS.find(
-                            (o) => o.id === eje.obrasIds[0]
-                          );
-                          if (firstObra) setActiveObra(firstObra);
-                        }}
-                        className="relative text-left border border-[var(--pu-border)] p-3.5 transition-colors duration-200 cursor-pointer hover:border-[var(--pu-border-strong)]"
-                      >
-                        {selected && (
-                          <motion.div
-                            layoutId="eje-active-highlight"
-                            transition={{
-                              type: 'spring',
-                              stiffness: 340,
-                              damping: 34,
-                            }}
-                            className="pointer-events-none absolute inset-0 border border-[var(--pu-accent)] bg-[var(--pu-accent-soft)]"
-                          />
-                        )}
-                        <span className="relative z-10 block text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--pu-accent)] tabular-nums">
-                          Eje {eje.numero}
-                        </span>
-                        <span className="relative z-10 mt-1 block text-xs sm:text-sm font-bold text-[var(--pu-ink-strong)] truncate">
-                          {eje.titulo}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Detalle del eje seleccionado + obras vinculadas */}
-                <div className="mt-6 pt-6 border-t border-[var(--pu-border)]">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeEje.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{
-                        duration: 0.28,
-                        ease: [0.22, 1, 0.36, 1],
+              {copy.posts.map((post) => {
+                const postHref = getPostPath(post.id);
+                return (
+                  <article key={post.id}>
+                    <a
+                      href={postHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openPostById(post.id);
                       }}
-                      className="space-y-4"
+                      className="blog-row-pu grid grid-cols-1 md:grid-cols-[120px_185px_1fr_auto] gap-3 md:gap-6 items-center py-6 px-3 border-b rounded-[6px] no-underline"
                     >
-                      <div className="flex items-center justify-between gap-4">
-                        <div
-                          className="flex flex-wrap items-center gap-3 text-xs font-bold tracking-[0.16em] uppercase"
-                          style={{ color: ejeNuance }}
-                        >
-                          <span>{activeEje.titulo}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-[var(--pu-ink-muted)]">
-                            {activeEje.subtitulo}
-                          </span>
-                        </div>
-                        <ObraMotifSvg
-                          motif={ejeObras[0]?.motif || 'espejo'}
-                          size={34}
-                          className="text-[var(--pu-accent)] opacity-80 shrink-0"
+                      <div
+                        className="blog-cover-frame hidden md:block overflow-hidden aspect-[16/9] border"
+                        style={{
+                          borderColor: 'var(--border-subtle)',
+                          background: 'var(--bg-surface)',
+                        }}
+                      >
+                        <img
+                          src={post.coverImage}
+                          alt={post.coverAlt}
+                          width={240}
+                          height={135}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover block"
                         />
                       </div>
-
-                      <p className="text-sm sm:text-base font-light leading-relaxed text-[var(--pu-ink-secondary)]">
-                        {activeEje.descripcion}
-                      </p>
-
-                      <div className="pt-2 space-y-2">
-                        <span className="block text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--pu-ink-muted)]">
-                          Obras vinculadas a este eje
-                        </span>
-                        <div className="flex flex-wrap gap-2.5">
-                          {ejeObras.map((obra) => (
-                            <button
-                              key={obra.id}
-                              type="button"
-                              onClick={() => {
-                                handleSelectObra(obra);
-                                setModalObra(obra);
-                              }}
-                              className="pu-magnetic inline-flex items-center gap-2 border border-[var(--pu-border-strong)] px-3.5 py-2 text-xs font-bold text-[var(--pu-ink-strong)] hover:border-[var(--pu-accent)] hover:text-[var(--pu-accent)] cursor-pointer whitespace-nowrap"
-                            >
-                              <span>{obra.titulo}</span>
-                              <ArrowUpRight
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </EditorialPanel>
-            </div>
-          </section>
-
-          {/* ACTO V — CONTRAPORTADA (180°) & SOBRE EL AUTOR Y EL PROYECTO */}
-          <section
-            id="acto-5"
-            className="min-h-[115svh] flex items-center py-28 px-5 sm:px-10"
-          >
-            <div className="mx-auto w-full max-w-[1440px]">
-              <EditorialPanel className="max-w-xl">
-                <span className="block text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--pu-accent)]">
-                  ACTO V · SOBRE EL AUTOR Y EL PROYECTO
-                </span>
-
-                <h2 className="pu-mask-reveal mt-5 text-balance text-3xl sm:text-4xl lg:text-5xl font-black tracking-[-0.025em] leading-[1.06] text-[var(--pu-ink-strong)]">
-                  La voz detrás de los textos
-                </h2>
-
-                <p
-                  className="pu-mask-reveal mt-6 text-base sm:text-lg font-light leading-relaxed text-[var(--pu-ink-secondary)]"
-                  style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
-                >
-                  Las obras de Percepción Universal nacen de la escritura personal, la observación y el aprendizaje continuo de{' '}
-                  <span className="font-bold text-[var(--pu-ink-strong)]">
-                    Erick Navarrete
-                  </span>
-                  . Cada libro parte de preguntas reales, búsquedas propias y vivencias transformadas en palabras para acompañar a otros en su propio camino.
-                </p>
-
-                <AnimatePresence mode="wait">
-                  <motion.blockquote
-                    key={activeObra.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.28 }}
-                    className="mt-7 py-5 border-y border-[var(--pu-border)] text-base font-light italic leading-relaxed text-[var(--pu-ink)]"
-                  >
-                    {activeObra.citaContraportada}
-                  </motion.blockquote>
-                </AnimatePresence>
-
-                <div className="mt-5 flex items-center justify-between text-xs text-[var(--pu-ink-muted)]">
-                  <span className="font-bold tracking-[0.14em] uppercase text-[var(--pu-accent)]">
-                    Erick Navarrete · Dirección Editorial
-                  </span>
-                  <span>Contraportada en escena (180°)</span>
-                </div>
-              </EditorialPanel>
-            </div>
-          </section>
-
-          {/* ACTO VI — CIERRE / INVITACIÓN (REGRESO FRONTAL 360°) */}
-          <section
-            id="acto-6"
-            className="min-h-[100svh] flex items-center py-28 px-5 sm:px-10"
-          >
-            <div className="mx-auto w-full max-w-[1440px]">
-              <EditorialPanel className="max-w-xl">
-                <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--pu-accent)]">
-                  <SolarEyeEmblem size={26} animate />
-                  <span>ACTO VI · INVITACIÓN</span>
-                </div>
-
-                <h2 className="pu-mask-reveal mt-6 text-balance text-3xl sm:text-5xl font-black tracking-[-0.025em] leading-[1.05] text-[var(--pu-ink-strong)]">
-                  Habitar tu vida con más presencia
-                </h2>
-
-                <p
-                  className="pu-mask-reveal mt-6 text-base sm:text-lg font-light leading-relaxed text-[var(--pu-ink-secondary)]"
-                  style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
-                >
-                  Si estas páginas resuenan contigo, quédate a explorar el catálogo, lee con calma y haz tuyas las ideas que te sirvan para habitar tu vida con más presencia.
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setContactoAsunto(`Consulta sobre ${activeObra.titulo}`);
-                      setContactoOpen(true);
-                    }}
-                    className="pu-magnetic inline-flex items-center gap-2.5 bg-[var(--pu-ink-strong)] px-6 py-3.5 text-xs font-bold tracking-[0.16em] uppercase text-[var(--pu-bg)] hover:bg-[var(--pu-accent)] hover:text-[#191919] cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Escribir a la editorial</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-
-                  <a
-                    href="mailto:enavarretediaz@gmail.com"
-                    className="pu-magnetic inline-flex items-center gap-2 border border-[var(--pu-border-strong)] px-5 py-3.5 text-xs font-bold tracking-[0.12em] text-[var(--pu-ink-strong)] hover:border-[var(--pu-accent)] hover:text-[var(--pu-accent)] whitespace-nowrap"
-                  >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>enavarretediaz@gmail.com</span>
-                  </a>
-                </div>
-              </EditorialPanel>
-            </div>
-          </section>
-        </main>
-
-        {/* PIE DE PÁGINA EN ESPAÑOL */}
-        <footer
-          className="relative z-20 border-t border-[var(--pu-border)] py-14 sm:py-16 px-5 sm:px-10"
-          style={{ backgroundColor: 'var(--pu-bg)' }}
-        >
-          <div className="mx-auto max-w-[1440px] space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-[var(--pu-border)]">
-              <div className="space-y-3 max-w-xl">
-                <div className="inline-flex items-center gap-3 text-[var(--pu-ink-strong)]">
-                  <SolarEyeEmblem size={28} className="text-[var(--pu-accent)]" />
-                  <span className="text-xs font-bold tracking-[0.2em] uppercase">
-                    PU. · PERCEPCIÓN UNIVERSAL
-                  </span>
-                </div>
-                <p className="text-sm leading-relaxed text-[var(--pu-ink-secondary)]">
-                  Percepción Universal — Editorial independiente de lectura, consciencia y transformación interior.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href="mailto:enavarretediaz@gmail.com"
-                  className="pu-magnetic inline-flex items-center gap-2 border border-[var(--pu-border)] bg-[var(--pu-panel-solid)] px-4 py-2.5 text-xs font-bold text-[var(--pu-ink-strong)] hover:border-[var(--pu-accent)] transition-colors"
-                >
-                  <Mail
-                    className="h-3.5 w-3.5 text-[var(--pu-accent)]"
-                    aria-hidden="true"
-                  />
-                  <span>enavarretediaz@gmail.com</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={copiarCorreoFooter}
-                  className="pu-magnetic inline-flex items-center gap-1.5 border border-[var(--pu-border)] px-4 py-2.5 text-xs font-bold tracking-[0.12em] uppercase text-[var(--pu-ink-secondary)] hover:text-[var(--pu-ink-strong)] hover:border-[var(--pu-border-strong)] cursor-pointer whitespace-nowrap"
-                >
-                  {correoCopiadoFooter ? (
-                    <>
-                      <Check
-                        className="h-3.5 w-3.5 text-[var(--pu-accent)]"
+                      <span
+                        className="body-shadow text-[0.72rem] font-bold tracking-[0.16em] uppercase tabular-nums"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {post.category} · {post.readTime}
+                      </span>
+                      <h3
+                        className="title-shadow text-[clamp(1.22rem,2.1vw,1.82rem)] font-bold tracking-[-0.02em] leading-[1.22]"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {post.title}
+                      </h3>
+                      <span
                         aria-hidden="true"
-                      />
-                      <span>Correo copiado</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copiar correo</span>
-                    </>
-                  )}
-                </button>
-              </div>
+                        className="blog-arrow-pu text-[1.3rem] transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] justify-self-end md:justify-self-auto"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        →
+                      </span>
+                    </a>
+                  </article>
+                );
+              })}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--pu-ink-muted)]">
-              <p className="font-light italic">
-                Cada palabra está compartida desde la experiencia y el respeto por el proceso de quien lee.
-              </p>
-              <p className="whitespace-nowrap">
-                © 2026 Percepción Universal · Erick Navarrete.
-              </p>
+            <div className="reveal delay-3 mt-8 flex justify-end">
+              <a
+                href="/blog/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToRoute('blog');
+                }}
+                className="btn-pu btn-pu-ghost btn-pu-sm"
+              >
+                {copy.blog.viewAll}
+              </a>
             </div>
           </div>
-        </footer>
+        </section>
 
-        {/* MODALES EN ESPAÑOL */}
-        <ObraModal
-          obra={modalObra}
-          onClose={() => setModalObra(null)}
-          onVestir3D={(obra) => handleSelectObra(obra)}
-          onConsultar={(obra) => {
-            setModalObra(null);
-            setContactoAsunto(`Consulta sobre "${obra.titulo}"`);
-            setContactoOpen(true);
-          }}
-        />
+        {/* 3–5. TRES PILARES FUNDAMENTALES (con pantalla dedicada para el juego tras Pilar 01) */}
+        {copy.pillars.map((pillar) => (
+          <Fragment key={pillar.id}>
+            <section
+              id={pillar.id}
+              className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+            >
+              <div className="w-full max-w-[1220px] mx-auto text-layer">
+                <span
+                  className="reveal body-shadow block text-[0.8rem] font-bold tracking-[0.22em] mb-6 tabular-nums"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {pillar.eyebrow}
+                </span>
+                <h2 className="reveal delay-1 title-shadow text-[clamp(2.9rem,7.2vw,6.6rem)] font-black tracking-[-0.035em] leading-none mb-8">
+                  {pillar.title}
+                  <span className="accent-it">{pillar.titleAccent}</span>
+                </h2>
+                <p
+                  className="reveal delay-2 body-shadow text-[clamp(1.15rem,2vw,1.58rem)] max-w-[760px] leading-[1.6] font-light"
+                  style={{ color: 'var(--text-body)' }}
+                >
+                  {pillar.copy}
+                </p>
+              </div>
+            </section>
 
-        <ContactoModal
-          open={contactoOpen}
-          asuntoInicial={contactoAsunto}
-          onClose={() => setContactoOpen(false)}
-        />
-      </div>
-    </MotionConfig>
+            {pillar.id === 'pilar-percepcion' && (
+              <section
+                id="juego-percepcion"
+                className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+              >
+                <PerceptionLens lang={lang} />
+              </section>
+            )}
+          </Fragment>
+        ))}
+
+        {/* 6. LIBRO: LA CLAVE DE LA VIBRACIÓN */}
+        <section
+          id="libro"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+        >
+          <div className="w-full max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-12 lg:gap-[68px] items-center text-center lg:text-left">
+            <div className="reveal">
+              <BookCover3D
+                theme={theme}
+                ariaLabel={copy.book.coverAria}
+                topLabel={copy.book.coverTop}
+                lines={copy.book.coverLines}
+                bottomLabel={copy.book.coverBottom}
+              />
+            </div>
+
+            <div className="text-layer">
+              <span className="eyebrow reveal mb-5">{copy.book.eyebrow}</span>
+              <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,4.5vw,3.7rem)] font-black tracking-[-0.03em] leading-[1.08] mb-[18px]">
+                {copy.book.titleStart}
+                <span className="accent-it">{copy.book.titleAccent}</span>
+              </h2>
+              <p
+                className="reveal delay-1 body-shadow text-[1.18rem] font-normal mb-[18px] max-w-[590px] mx-auto lg:mx-0 leading-[1.56]"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {copy.book.lead}
+              </p>
+              <p
+                className="reveal delay-2 body-shadow max-w-[570px] mx-auto lg:mx-0 mb-[34px] leading-[1.7] font-light"
+                style={{ color: 'var(--text-body)' }}
+              >
+                {copy.book.copy}
+              </p>
+              <a
+                href={SITE_DATA.links.amazonBook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-pu btn-pu-primary reveal delay-2"
+              >
+                {copy.book.cta}
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. TIKTOK */}
+        <section
+          id="tiktok"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+        >
+          <div className="w-full max-w-[790px] mx-auto text-center text-layer">
+            <span className="eyebrow reveal mb-5">{copy.tiktok.eyebrow}</span>
+            <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,5vw,4.2rem)] font-black tracking-[-0.03em] leading-[1.1] mb-6">
+              {copy.tiktok.titleStart}
+              <span className="accent-it">{copy.tiktok.titleAccent}</span>
+            </h2>
+            <p
+              className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.8vw,1.26rem)] leading-[1.68] mb-[38px] font-light"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {copy.tiktok.copy}
+            </p>
+            <a
+              href={SITE_DATA.links.tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-pu btn-pu-ghost reveal delay-2"
+            >
+              {copy.tiktok.cta}
+            </a>
+          </div>
+        </section>
+
+        {/* 8. SOBRE PERCEPCIÓN UNIVERSAL */}
+        <section
+          id="proyecto"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+        >
+          <div className="w-full max-w-[790px] mx-auto text-center text-layer">
+            <span className="eyebrow reveal mb-5">{copy.project.eyebrow}</span>
+            <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,5vw,4.2rem)] font-black tracking-[-0.03em] leading-[1.1] mb-6">
+              {copy.project.titleStart}
+              <span className="accent-it">{copy.project.titleAccent}</span>
+            </h2>
+            <p
+              className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.8vw,1.26rem)] leading-[1.68] font-light"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {copy.project.copy}
+            </p>
+          </div>
+        </section>
+
+        {/* 9. CTA PRINCIPAL */}
+        <section
+          id="empieza"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+        >
+          <div className="w-full max-w-[790px] mx-auto text-center text-layer">
+            <span className="eyebrow reveal mb-5">{copy.start.eyebrow}</span>
+            <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,5vw,4.2rem)] font-black tracking-[-0.03em] leading-[1.1] mb-6">
+              {copy.start.titleStart}
+              <span className="accent-it">{copy.start.titleAccent}</span>
+            </h2>
+            <p
+              className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.8vw,1.26rem)] leading-[1.68] mb-[38px] font-light"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {copy.start.copyStart}
+              <em
+                className="italic font-normal"
+                style={{ color: 'var(--text-accent-em)' }}
+              >
+                {copy.start.copyBook}
+              </em>
+              {copy.start.copyEnd}
+            </p>
+            <div className="reveal delay-2 flex flex-wrap gap-4 items-center justify-center">
+              <a
+                href="/blog/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToRoute('blog');
+                }}
+                className="btn-pu btn-pu-primary"
+              >
+                {copy.start.ctaPrimary}
+              </a>
+              <a
+                href={SITE_DATA.links.amazonBook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-pu btn-pu-ghost"
+              >
+                {copy.start.ctaSecondary}
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 10. FUTURA COMUNIDAD */}
+        <section
+          id="comunidad"
+          className="screen out-down pt-[108px] pb-[72px] px-[6vw]"
+        >
+          <div className="w-full max-w-[790px] mx-auto text-center text-layer">
+            <span className="eyebrow reveal mb-5">{copy.community.eyebrow}</span>
+            <h2 className="reveal delay-1 title-shadow text-[clamp(2.25rem,5vw,4.2rem)] font-black tracking-[-0.03em] leading-[1.1] mb-6">
+              {copy.community.titleStart}
+              <span className="accent-it">{copy.community.titleAccent}</span>
+            </h2>
+            <p
+              className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.8vw,1.26rem)] leading-[1.68] mb-[38px] font-light"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {copy.community.copy}
+            </p>
+
+            <form
+              onSubmit={handleWaitlistSubmit}
+              noValidate
+              className="reveal delay-2 flex flex-wrap gap-3 justify-center max-w-[510px] mx-auto"
+            >
+              <input
+                type="email"
+                id="waitlist-email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (formMsg) setFormMsg(null);
+                }}
+                placeholder={copy.community.placeholder}
+                required
+                aria-label={copy.community.emailAria}
+                className="waitlist-input flex-1 min-w-[230px] px-[22px] py-[13px] rounded-full text-[0.92rem] outline-none"
+              />
+              <button type="submit" className="btn-pu btn-pu-primary">
+                {copy.community.cta}
+              </button>
+            </form>
+
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-4 text-[0.9rem] min-h-[22px] body-shadow font-normal"
+              style={{
+                color:
+                  formMsg?.kind === 'error'
+                    ? 'var(--error-text)'
+                    : 'var(--success-text)',
+              }}
+            >
+              {formMsg?.kind === 'error'
+                ? copy.community.errorInvalid
+                : formMsg?.kind === 'success'
+                  ? `${copy.community.successPrefix} ${formMsg.email} ${copy.community.successSuffix}`
+                  : ''}
+            </div>
+          </div>
+        </section>
+      </main>
+      )}
+
+      {/* 11. FOOTER ANIMADO CON LOGO OFICIAL STACKED Y BOTÓN VOLVER ARRIBA */}
+      <footer
+        id="footer"
+        className="screen out-down pt-[108px] pb-[56px] px-[6vw]"
+      >
+          <div className="w-full max-w-[1220px] mx-auto relative z-10">
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr_1fr] gap-11 pb-14 border-b"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <div className="reveal">
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToRoute('home');
+                  }}
+                  aria-label={copy.footer.logoAria}
+                  className="inline-block mb-6 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:-translate-y-1"
+                >
+                  <FooterStackedLogo theme={theme} />
+                </a>
+                <p
+                  className="text-[0.92rem] max-w-[300px] leading-[1.65] font-light body-shadow"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {copy.footer.tagline}
+                </p>
+              </div>
+
+              <div className="reveal delay-1">
+                <p
+                  className="body-shadow text-[0.72rem] font-bold uppercase tracking-[0.16em] mb-[18px]"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {copy.footer.exploreTitle}
+                </p>
+                <ul className="list-none grid gap-3 text-[0.9rem] font-light">
+                  <li>
+                    <a
+                      href="/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToRoute('home');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.exploreHome}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="/blog/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToRoute('blog');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.exploreBlog}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#pilar-percepcion"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('pilar-percepcion');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.exploreConcepts}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#libro"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('libro');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.exploreBook}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="reveal delay-2">
+                <p
+                  className="body-shadow text-[0.72rem] font-bold uppercase tracking-[0.16em] mb-[18px]"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {copy.footer.connectTitle}
+                </p>
+                <ul className="list-none grid gap-3 text-[0.9rem] font-light">
+                  <li>
+                    <a
+                      href={SITE_DATA.links.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.connectTiktok}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={SITE_DATA.links.amazonAuthor}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.connectAmazon}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#comunidad"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('comunidad');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.connectWaitlist}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`mailto:${SITE_DATA.email}`}
+                      className="footer-link-pu break-all"
+                    >
+                      {SITE_DATA.email}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="reveal delay-3">
+                <p
+                  className="body-shadow text-[0.72rem] font-bold uppercase tracking-[0.16em] mb-[18px]"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {copy.footer.legalTitle}
+                </p>
+                <ul className="list-none grid gap-3 text-[0.9rem] font-light">
+                  <li>
+                    <a
+                      href="/politica-de-privacidad/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToRoute('privacidad');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.legalPrivacy}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="/aviso-legal/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToRoute('aviso-legal');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.legalNotice}
+                    </a>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => openLegal('sitemap')}
+                      className="footer-link-pu bg-transparent border-0 p-0 cursor-pointer text-left text-[0.9rem] font-light"
+                    >
+                      {copy.footer.legalSitemap}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div
+              className="reveal delay-4 pt-7 flex flex-col sm:flex-row items-center justify-between gap-5 text-[0.82rem] font-light"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-center sm:text-left">
+                <span>
+                  © {SITE_DATA.year} {SITE_DATA.brandName}. {copy.footer.rights}
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline opacity-40">
+                  ·
+                </span>
+                <span>{SITE_DATA.domain}</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('inicio')}
+                aria-label={copy.footer.backToTopAria}
+                className="back-to-top-btn btn-pu btn-pu-ghost btn-pu-sm"
+              >
+                <span className="back-to-top-icon inline-flex">
+                  <ArrowUp size={14} strokeWidth={2} />
+                </span>
+                <span>{copy.footer.backToTop}</span>
+              </button>
+            </div>
+          </div>
+      </footer>
+
+      {/* Lector editorial lateral (drawer) para blog y legales */}
+      <EditorialDrawer
+        state={drawer}
+        onClose={closeDrawer}
+        onSelectPost={openPost}
+        allPosts={copy.posts}
+        legalDocs={copy.legalDocs}
+        copy={copy.drawer}
+      />
+    </div>
   );
 }

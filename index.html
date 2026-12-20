@@ -1,30 +1,111 @@
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es" class="dark">
   <head>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('pu_theme');
+          if (t === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+          var l = localStorage.getItem('pu_lang');
+          if (l === 'en' || l === 'es') document.documentElement.lang = l;
+        } catch (e) {}
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Percepción Universal — Editorial Independiente</title>
+    <title>Percepción Universal — Ensayos y consciencia diaria</title>
     <meta
       name="description"
-      content="Percepción Universal — Editorial independiente de lectura, consciencia y transformación interior liderada por Erick Navarrete."
+      content="Un archivo vivo de ensayos, notas y preguntas sobre percepción, consciencia y espiritualidad práctica. Explora la bitácora y La clave de la vibración."
     />
-    <meta property="og:title" content="Percepción Universal — Editorial Independiente" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://percepcionuniversal.com/" />
+    <meta name="theme-color" content="#050507" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Percepción Universal — Bitácora editorial" />
     <meta
       property="og:description"
-      content="Percepción Universal — Editorial independiente de lectura, consciencia y transformación interior liderada por Erick Navarrete."
+      content="No vemos la realidad tal como es; la vemos tal como la interpretamos. Ensayos sobre percepción, consciencia y espiritualidad práctica."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://percepcionuniversal.com/" />
+    <meta property="og:site_name" content="Percepción Universal" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://percepcionuniversal.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Percepción Universal — Ensayos sobre percepción y consciencia"
+    />
+
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Percepción Universal — Bitácora editorial" />
+    <meta
+      name="twitter:description"
+      content="No vemos la realidad tal como es; la vemos tal como la interpretamos. Ensayos sobre percepción, consciencia y espiritualidad práctica."
+    />
+    <meta name="twitter:image" content="https://percepcionuniversal.com/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Percepción Universal — Ensayos sobre percepción y consciencia"
+    />
+
+    <!-- Exclusive Typography: Lato (300, 400, 700, 900; regular & italic) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://percepcionuniversal.com/#organization",
+            "name": "Percepción Universal",
+            "url": "https://percepcionuniversal.com/",
+            "logo": "https://percepcionuniversal.com/assets/aistudio/image_bc21009e.png",
+            "sameAs": ["https://www.tiktok.com/@percepcionuniversal"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://percepcionuniversal.com/#website",
+            "name": "Percepción Universal",
+            "url": "https://percepcionuniversal.com/",
+            "publisher": { "@id": "https://percepcionuniversal.com/#organization" },
+            "description": "Espacio editorial independiente de ensayos sobre percepción, consciencia y espiritualidad práctica.",
+            "inLanguage": ["es", "en"]
+          },
+          {
+            "@type": "Book",
+            "@id": "https://percepcionuniversal.com/#libro",
+            "name": "La clave de la vibración",
+            "author": { "@id": "https://percepcionuniversal.com/#organization" },
+            "inLanguage": "es",
+            "url": "https://www.amazon.com/dp/B000000000",
+            "image": "https://percepcionuniversal.com/og-image.jpg",
+            "description": "Un punto de partida para comprender la relación entre tu estado interno, la forma en que percibes tu entorno y la experiencia que construyes."
+          }
+        ]
+      }
+    </script>
   </head>
-  <body>
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
