@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { HeaderBrandLogo } from './PercepcionLogo';
 import {
   type Language,
@@ -7,11 +7,23 @@ import {
   type ThemeMode,
 } from '../data/siteData';
 
+export type HeaderRouteKey =
+  | 'home'
+  | 'blog'
+  | 'sobre-erick'
+  | 'sobre-percepcion'
+  | 'libro'
+  | 'comunidad'
+  | 'legal';
+
 interface HeaderProps {
   activeSection: string;
-  isBlogRoute: boolean;
-  onNavigate: (id: string) => void;
+  activePage: HeaderRouteKey;
   onNavigateBlog: () => void;
+  onNavigateAboutErick: () => void;
+  onNavigateEditorial: () => void;
+  onNavigateBook: () => void;
+  onNavigateCommunity: () => void;
   onGoHome: () => void;
   lang: Language;
   onChangeLang: (lang: Language) => void;
@@ -22,9 +34,12 @@ interface HeaderProps {
 
 export function Header({
   activeSection,
-  isBlogRoute,
-  onNavigate,
+  activePage,
   onNavigateBlog,
+  onNavigateAboutErick,
+  onNavigateEditorial,
+  onNavigateBook,
+  onNavigateCommunity,
   onGoHome,
   lang,
   onChangeLang,
@@ -34,6 +49,8 @@ export function Header({
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -42,20 +59,41 @@ export function Header({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleLink = (id: string) => {
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setAboutOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAboutOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [aboutOpen]);
+
+  const closeMenus = () => {
     setMobileOpen(false);
-    onNavigate(id);
+    setAboutOpen(false);
   };
 
-  const isPilaresActive =
-    activeSection === 'pilar-percepcion' ||
-    activeSection === 'pilar-consciencia' ||
-    activeSection === 'pilar-espiritualidad';
+  const isBlogActive = activePage === 'blog' || (activePage === 'home' && activeSection === 'blog');
+  const isAboutActive =
+    activePage === 'sobre-erick' ||
+    activePage === 'sobre-percepcion' ||
+    (activePage === 'home' && (activeSection === 'proyecto' || activeSection === 'autor'));
+  const isBookActive =
+    activePage === 'libro' || (activePage === 'home' && activeSection === 'libro');
 
   return (
     <header id="site-header" className={`site-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="mx-auto max-w-[1440px] h-[72px] lg:h-[78px] px-4 sm:px-6 lg:px-[4vw] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4 lg:gap-8">
-        {/* Desktop Left Navigation — anchored toward center */}
+        {/* Desktop Left Navigation — balanced symmetrically toward center */}
         <nav
           aria-label={copy.meta.headerNavLeftAria}
           className="hidden lg:flex items-center justify-end gap-6 xl:gap-8"
@@ -64,44 +102,109 @@ export function Header({
             href="/blog/"
             onClick={(e) => {
               e.preventDefault();
-              setMobileOpen(false);
+              closeMenus();
               onNavigateBlog();
             }}
-            className={`nav-link-pu ${
-              isBlogRoute || activeSection === 'blog' ? 'active' : ''
-            }`}
+            className={`nav-link-pu ${isBlogActive ? 'active' : ''}`}
           >
             {copy.nav.blog}
           </a>
-          <a
-            href="#pilar-percepcion"
-            onClick={(e) => {
-              e.preventDefault();
-              handleLink('pilar-percepcion');
-            }}
-            className={`nav-link-pu ${isPilaresActive ? 'active' : ''}`}
+
+          {/* Subtle "Sobre" dropdown grouping Sobre Erick + La Editorial */}
+          <div
+            ref={dropdownRef}
+            className="relative"
+            onMouseEnter={() => setAboutOpen(true)}
+            onMouseLeave={() => setAboutOpen(false)}
           >
-            {copy.nav.pillars}
-          </a>
+            <button
+              type="button"
+              onClick={() => setAboutOpen((prev) => !prev)}
+              aria-expanded={aboutOpen}
+              aria-haspopup="menu"
+              className={`nav-link-pu bg-transparent border-0 p-0 cursor-pointer inline-flex items-center gap-1.5 ${
+                isAboutActive ? 'active' : ''
+              }`}
+            >
+              <span>{copy.nav.about}</span>
+              <ChevronDown
+                size={13}
+                strokeWidth={2}
+                className={`transition-transform duration-300 ${aboutOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            <div
+              role="menu"
+              className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                aboutOpen
+                  ? 'opacity-100 translate-y-0 pointer-events-auto'
+                  : 'opacity-0 -translate-y-1.5 pointer-events-none'
+              }`}
+            >
+              <div
+                className="min-w-[196px] py-2 rounded-[10px] border backdrop-blur-xl shadow-2xl"
+                style={{
+                  background: 'var(--bg-mobile-menu)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <a
+                  href="/sobre-erick/"
+                  role="menuitem"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    closeMenus();
+                    onNavigateAboutErick();
+                  }}
+                  className="block px-4 py-2.5 text-[0.76rem] font-bold uppercase tracking-[0.14em] transition-colors hover:opacity-100"
+                  style={{
+                    color:
+                      activePage === 'sobre-erick'
+                        ? 'var(--text-primary)'
+                        : 'var(--text-secondary)',
+                    background:
+                      activePage === 'sobre-erick' ? 'var(--bg-surface-alt)' : 'transparent',
+                  }}
+                >
+                  {copy.nav.aboutErick}
+                </a>
+                <a
+                  href="/sobre-percepcion/"
+                  role="menuitem"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    closeMenus();
+                    onNavigateEditorial();
+                  }}
+                  className="block px-4 py-2.5 text-[0.76rem] font-bold uppercase tracking-[0.14em] transition-colors hover:opacity-100"
+                  style={{
+                    color:
+                      activePage === 'sobre-percepcion'
+                        ? 'var(--text-primary)'
+                        : 'var(--text-secondary)',
+                    background:
+                      activePage === 'sobre-percepcion'
+                        ? 'var(--bg-surface-alt)'
+                        : 'transparent',
+                  }}
+                >
+                  {copy.nav.aboutEditorial}
+                </a>
+              </div>
+            </div>
+          </div>
+
           <a
-            href="#libro"
+            href="/libros/la-clave-de-la-vibracion/"
             onClick={(e) => {
               e.preventDefault();
-              handleLink('libro');
+              closeMenus();
+              onNavigateBook();
             }}
-            className={`nav-link-pu ${activeSection === 'libro' ? 'active' : ''}`}
+            className={`nav-link-pu ${isBookActive ? 'active' : ''}`}
           >
             {copy.nav.book}
-          </a>
-          <a
-            href="#proyecto"
-            onClick={(e) => {
-              e.preventDefault();
-              handleLink('proyecto');
-            }}
-            className={`nav-link-pu ${activeSection === 'proyecto' ? 'active' : ''}`}
-          >
-            {copy.nav.project}
           </a>
         </nav>
 
@@ -111,7 +214,7 @@ export function Header({
             href="/"
             onClick={(e) => {
               e.preventDefault();
-              setMobileOpen(false);
+              closeMenus();
               onGoHome();
             }}
             aria-label={copy.meta.homeAriaLabel}
@@ -171,10 +274,11 @@ export function Header({
 
           {/* Comunidad / Community — Elevated Primary CTA */}
           <a
-            href="#comunidad"
+            href="/comunidad/"
             onClick={(e) => {
               e.preventDefault();
-              handleLink('comunidad');
+              closeMenus();
+              onNavigateCommunity();
             }}
             className="btn-pu btn-pu-primary btn-pu-sm ml-1"
           >
@@ -243,7 +347,7 @@ export function Header({
       <div
         className={`lg:hidden overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] backdrop-blur-xl ${
           mobileOpen
-            ? 'max-h-[420px] opacity-100 border-b'
+            ? 'max-h-[460px] opacity-100 border-b'
             : 'max-h-0 opacity-0 pointer-events-none'
         }`}
         style={{
@@ -255,36 +359,43 @@ export function Header({
           aria-label={copy.meta.mobileNavAria}
           className="px-6 py-7 flex flex-col gap-3 max-w-[460px] mx-auto text-center"
         >
-          <a
-            href="/blog/"
-            onClick={(e) => {
-              e.preventDefault();
-              setMobileOpen(false);
-              onNavigateBlog();
-            }}
-            className="py-2.5 text-[0.86rem] uppercase tracking-[0.12em] border-b transition-colors"
-            style={{
-              color: isBlogRoute ? 'var(--text-primary)' : 'var(--text-secondary)',
-              borderColor: 'var(--border-subtle)',
-            }}
-          >
-            {copy.nav.blog}
-          </a>
           {[
-            { id: 'pilar-percepcion', label: copy.nav.pillars },
-            { id: 'libro', label: copy.nav.bookFull },
-            { id: 'proyecto', label: copy.nav.project },
+            {
+              href: '/blog/',
+              label: copy.nav.blog,
+              active: activePage === 'blog',
+              onClick: onNavigateBlog,
+            },
+            {
+              href: '/sobre-erick/',
+              label: copy.nav.aboutErick,
+              active: activePage === 'sobre-erick',
+              onClick: onNavigateAboutErick,
+            },
+            {
+              href: '/sobre-percepcion/',
+              label: copy.nav.aboutEditorial,
+              active: activePage === 'sobre-percepcion',
+              onClick: onNavigateEditorial,
+            },
+            {
+              href: '/libros/la-clave-de-la-vibracion/',
+              label: copy.nav.bookFull,
+              active: activePage === 'libro',
+              onClick: onNavigateBook,
+            },
           ].map((item) => (
             <a
-              key={item.id}
-              href={`#${item.id}`}
+              key={item.href}
+              href={item.href}
               onClick={(e) => {
                 e.preventDefault();
-                handleLink(item.id);
+                closeMenus();
+                item.onClick();
               }}
               className="py-2.5 text-[0.86rem] uppercase tracking-[0.12em] border-b transition-colors"
               style={{
-                color: 'var(--text-secondary)',
+                color: item.active ? 'var(--text-primary)' : 'var(--text-secondary)',
                 borderColor: 'var(--border-subtle)',
               }}
             >
@@ -292,10 +403,11 @@ export function Header({
             </a>
           ))}
           <a
-            href="#comunidad"
+            href="/comunidad/"
             onClick={(e) => {
               e.preventDefault();
-              handleLink('comunidad');
+              closeMenus();
+              onNavigateCommunity();
             }}
             className="btn-pu btn-pu-primary mt-3 w-full"
           >

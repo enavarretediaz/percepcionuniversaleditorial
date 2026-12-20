@@ -9,6 +9,25 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      // Cache static image and icon assets in dev so preview reloads avoid burst re-fetches.
+      {
+        name: 'dev-static-asset-cache',
+        apply: 'serve',
+        configureServer(server): void {
+          server.middlewares.use((req, res, next) => {
+            const url = req.url?.split('?')[0] ?? '';
+            if (
+              url.startsWith('/assets/') ||
+              url.startsWith('/src/assets/') ||
+              url === '/favicon.ico' ||
+              url === '/apple-touch-icon.png'
+            ) {
+              res.setHeader('Cache-Control', 'public, max-age=3600');
+            }
+            next();
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

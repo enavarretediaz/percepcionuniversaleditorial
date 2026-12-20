@@ -1,7 +1,7 @@
 import { type FormEvent, Fragment, useCallback, useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { UniverseCanvas } from './components/UniverseCanvas';
-import { Header } from './components/Header';
+import { Header, type HeaderRouteKey } from './components/Header';
 import { DotNav } from './components/DotNav';
 import {
   AuthorIsotipoFrame,
@@ -14,6 +14,10 @@ import { LegalPage } from './components/LegalPage';
 import { BlogIndexPage } from './components/BlogIndexPage';
 import { BlogPostPage } from './components/BlogPostPage';
 import { HomeBlogShowcase } from './components/HomeBlogShowcase';
+import { AboutErickPage } from './components/AboutErickPage';
+import { EditorialPage } from './components/EditorialPage';
+import { BookPage } from './components/BookPage';
+import { CommunityPage } from './components/CommunityPage';
 import { type DrawerState, EditorialDrawer } from './components/EditorialDrawer';
 import {
   CONTENT,
@@ -57,12 +61,20 @@ export type AppRoute =
   | 'privacidad'
   | 'aviso-legal'
   | 'blog'
+  | 'sobre-erick'
+  | 'sobre-percepcion'
+  | 'libro'
+  | 'comunidad'
   | `post:${string}`;
 
 function getPathForRoute(route: AppRoute): string {
   if (route === 'privacidad') return '/politica-de-privacidad/';
   if (route === 'aviso-legal') return '/aviso-legal/';
   if (route === 'blog') return '/blog/';
+  if (route === 'sobre-erick') return '/sobre-erick/';
+  if (route === 'sobre-percepcion') return '/sobre-percepcion/';
+  if (route === 'libro') return '/libros/la-clave-de-la-vibracion/';
+  if (route === 'comunidad') return '/comunidad/';
   if (route.startsWith('post:')) {
     return getPostPath(route.slice(5));
   }
@@ -74,6 +86,10 @@ function getRouteFromPath(pathname: string): AppRoute {
   if (clean === '/politica-de-privacidad') return 'privacidad';
   if (clean === '/aviso-legal') return 'aviso-legal';
   if (clean === '/blog') return 'blog';
+  if (clean === '/sobre-erick') return 'sobre-erick';
+  if (clean === '/sobre-percepcion') return 'sobre-percepcion';
+  if (clean === '/libros/la-clave-de-la-vibracion') return 'libro';
+  if (clean === '/comunidad') return 'comunidad';
   if (clean.startsWith('/blog/')) {
     const slug = clean.slice('/blog/'.length);
     const postId = getPostIdBySlug(slug);
@@ -132,12 +148,26 @@ export default function App({ initialRoute }: AppProps = {}) {
   const activePost = activePostId
     ? copy.posts.find((p) => p.id === activePostId) ?? null
     : null;
-  const isBlogRoute = route === 'blog' || route.startsWith('post:');
+  const activeHeaderPage: HeaderRouteKey =
+    route === 'blog' ||
+    route === 'sobre-erick' ||
+    route === 'sobre-percepcion' ||
+    route === 'libro' ||
+    route === 'comunidad' ||
+    route === 'home'
+      ? route
+      : route === 'privacidad' || route === 'aviso-legal'
+        ? 'legal'
+        : 'blog';
 
   // Sync route attribute (disables mandatory scroll-snap on reading/legal pages) and browser title
   useEffect(() => {
     const routeKind =
-      route === 'home' ? 'home' : isBlogRoute ? 'blog' : 'legal';
+      route === 'home'
+        ? 'home'
+        : route === 'privacidad' || route === 'aviso-legal'
+          ? 'legal'
+          : 'blog';
     document.documentElement.setAttribute('data-route', routeKind);
 
     if (route === 'privacidad') {
@@ -146,6 +176,14 @@ export default function App({ initialRoute }: AppProps = {}) {
       document.title = `${copy.legalDocs['aviso-legal'].title} — ${SITE_DATA.brandName}`;
     } else if (route === 'blog') {
       document.title = copy.blog.archiveMetaTitle;
+    } else if (route === 'sobre-erick') {
+      document.title = copy.pages.aboutErick.metaTitle;
+    } else if (route === 'sobre-percepcion') {
+      document.title = copy.pages.editorial.metaTitle;
+    } else if (route === 'libro') {
+      document.title = copy.pages.bookLanding.metaTitle;
+    } else if (route === 'comunidad') {
+      document.title = copy.pages.communityPage.metaTitle;
     } else if (activePost) {
       document.title = `${activePost.title} — ${SITE_DATA.brandName}`;
     } else {
@@ -154,7 +192,14 @@ export default function App({ initialRoute }: AppProps = {}) {
           ? 'Percepción Universal — Ensayos y consciencia diaria'
           : 'Percepción Universal — Essays and daily consciousness';
     }
-  }, [route, isBlogRoute, activePost, lang, copy.legalDocs, copy.blog.archiveMetaTitle]);
+  }, [
+    route,
+    activePost,
+    lang,
+    copy.legalDocs,
+    copy.blog.archiveMetaTitle,
+    copy.pages,
+  ]);
 
   // Listen to browser back/forward navigation
   useEffect(() => {
@@ -319,9 +364,12 @@ export default function App({ initialRoute }: AppProps = {}) {
       {/* Header full width centrado con logo oficial, switch ES/EN, tema claro/oscuro y CTA Comunidad */}
       <Header
         activeSection={activeSection}
-        isBlogRoute={isBlogRoute}
-        onNavigate={navigateTo}
+        activePage={activeHeaderPage}
         onNavigateBlog={() => navigateToRoute('blog')}
+        onNavigateAboutErick={() => navigateToRoute('sobre-erick')}
+        onNavigateEditorial={() => navigateToRoute('sobre-percepcion')}
+        onNavigateBook={() => navigateToRoute('libro')}
+        onNavigateCommunity={() => navigateToRoute('comunidad')}
         onGoHome={() => navigateToRoute('home')}
         lang={lang}
         onChangeLang={setLang}
@@ -354,6 +402,39 @@ export default function App({ initialRoute }: AppProps = {}) {
           copy={copy}
           onGoHome={() => navigateToRoute('home')}
           onSelectPost={openPostById}
+        />
+      ) : route === 'sobre-erick' ? (
+        <AboutErickPage
+          theme={theme}
+          copy={copy}
+          onGoHome={() => navigateToRoute('home')}
+          onGoBlog={() => navigateToRoute('blog')}
+          onGoEditorial={() => navigateToRoute('sobre-percepcion')}
+          onGoBook={() => navigateToRoute('libro')}
+          onGoCommunity={() => navigateToRoute('comunidad')}
+        />
+      ) : route === 'sobre-percepcion' ? (
+        <EditorialPage
+          copy={copy}
+          onGoHome={() => navigateToRoute('home')}
+          onGoAuthor={() => navigateToRoute('sobre-erick')}
+          onGoBook={() => navigateToRoute('libro')}
+          onGoCommunity={() => navigateToRoute('comunidad')}
+        />
+      ) : route === 'libro' ? (
+        <BookPage
+          theme={theme}
+          copy={copy}
+          onGoHome={() => navigateToRoute('home')}
+          onGoAuthor={() => navigateToRoute('sobre-erick')}
+        />
+      ) : route === 'comunidad' ? (
+        <CommunityPage
+          lang={lang}
+          copy={copy}
+          onGoHome={() => navigateToRoute('home')}
+          onGoBlog={() => navigateToRoute('blog')}
+          onGoPrivacy={() => navigateToRoute('privacidad')}
         />
       ) : activePost ? (
         <BlogPostPage
@@ -538,14 +619,26 @@ export default function App({ initialRoute }: AppProps = {}) {
                   </li>
                 ))}
               </ul>
-              <a
-                href={SITE_DATA.links.amazonBook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pu btn-pu-primary reveal delay-3"
-              >
-                {copy.book.cta}
-              </a>
+              <div className="reveal delay-3 flex flex-wrap gap-3.5 items-center justify-center lg:justify-start">
+                <a
+                  href={SITE_DATA.links.amazonBook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pu btn-pu-primary"
+                >
+                  {copy.book.cta}
+                </a>
+                <a
+                  href="/libros/la-clave-de-la-vibracion/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToRoute('libro');
+                  }}
+                  className="btn-pu btn-pu-ghost"
+                >
+                  {lang === 'es' ? 'Ver página del libro' : 'View book page'}
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -590,11 +683,21 @@ export default function App({ initialRoute }: AppProps = {}) {
               <span className="accent-it">{copy.project.titleAccent}</span>
             </h2>
             <p
-              className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.8vw,1.26rem)] leading-[1.68] font-light"
+              className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.8vw,1.26rem)] leading-[1.68] font-light mb-[38px]"
               style={{ color: 'var(--text-body)' }}
             >
               {copy.project.copy}
             </p>
+            <a
+              href="/sobre-percepcion/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToRoute('sobre-percepcion');
+              }}
+              className="btn-pu btn-pu-ghost reveal delay-2"
+            >
+              {lang === 'es' ? 'Leer el manifiesto' : 'Read the manifesto'}
+            </a>
           </div>
         </section>
 
@@ -634,10 +737,20 @@ export default function App({ initialRoute }: AppProps = {}) {
               </p>
               <div className="reveal delay-3 flex flex-wrap gap-3.5 items-center justify-center lg:justify-start">
                 <a
+                  href="/sobre-erick/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToRoute('sobre-erick');
+                  }}
+                  className="btn-pu btn-pu-primary btn-pu-sm"
+                >
+                  {copy.nav.aboutErick}
+                </a>
+                <a
                   href={SITE_DATA.links.amazonAuthor}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-pu btn-pu-primary btn-pu-sm"
+                  className="btn-pu btn-pu-ghost btn-pu-sm"
                 >
                   {copy.author.ctaAuthor}
                 </a>
@@ -759,6 +872,22 @@ export default function App({ initialRoute }: AppProps = {}) {
                   ? `${copy.community.successPrefix} ${formMsg.email} ${copy.community.successSuffix}`
                   : ''}
             </div>
+
+            <div className="reveal delay-3 mt-6">
+              <a
+                href="/comunidad/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToRoute('comunidad');
+                }}
+                className="footer-link-pu text-[0.82rem] uppercase tracking-[0.14em]"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {lang === 'es'
+                  ? 'O cuéntanos qué te interesa en la comunidad →'
+                  : 'Or tell us what interests you in the community →'}
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -828,26 +957,50 @@ export default function App({ initialRoute }: AppProps = {}) {
                   </li>
                   <li>
                     <a
-                      href="#pilar-percepcion"
+                      href="/sobre-erick/"
                       onClick={(e) => {
                         e.preventDefault();
-                        navigateTo('pilar-percepcion');
+                        navigateToRoute('sobre-erick');
                       }}
                       className="footer-link-pu"
                     >
-                      {copy.footer.exploreConcepts}
+                      {copy.footer.exploreAboutErick}
                     </a>
                   </li>
                   <li>
                     <a
-                      href="#libro"
+                      href="/sobre-percepcion/"
                       onClick={(e) => {
                         e.preventDefault();
-                        navigateTo('libro');
+                        navigateToRoute('sobre-percepcion');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.exploreEditorial}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="/libros/la-clave-de-la-vibracion/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToRoute('libro');
                       }}
                       className="footer-link-pu"
                     >
                       {copy.footer.exploreBook}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="/comunidad/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToRoute('comunidad');
+                      }}
+                      className="footer-link-pu"
+                    >
+                      {copy.footer.exploreCommunity}
                     </a>
                   </li>
                 </ul>
@@ -883,10 +1036,10 @@ export default function App({ initialRoute }: AppProps = {}) {
                   </li>
                   <li>
                     <a
-                      href="#comunidad"
+                      href="/comunidad/"
                       onClick={(e) => {
                         e.preventDefault();
-                        navigateTo('comunidad');
+                        navigateToRoute('comunidad');
                       }}
                       className="footer-link-pu"
                     >
