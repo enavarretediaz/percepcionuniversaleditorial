@@ -1,55 +1,76 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   getPostPath,
   type LocalizedContent,
   type PostItem,
-  SITE_DATA,
 } from '../data/siteData';
 
 interface BlogIndexPageProps {
   posts: PostItem[];
   copy: LocalizedContent;
+  initialFilter?: string | null;
   onGoHome: () => void;
+  onGoCommunity: () => void;
   onSelectPost: (postId: string) => void;
 }
 
+function matchesArchiveFilter(post: PostItem, filter: string): boolean {
+  if (filter === '__all__') return true;
+  if (filter === 'Responsabilidad' || filter === 'Responsibility') {
+    return (
+      post.category === 'Responsabilidad' ||
+      post.category === 'Responsibility' ||
+      post.category === 'Espiritualidad' ||
+      post.category === 'Spirituality'
+    );
+  }
+  if (filter === 'Percepción' || filter === 'Perception') {
+    return post.category === 'Percepción' || post.category === 'Perception';
+  }
+  if (filter === 'Consciencia' || filter === 'Consciousness') {
+    return post.category === 'Consciencia' || post.category === 'Consciousness';
+  }
+  return post.category === filter;
+}
+
 /**
- * Dedicated SEO-friendly blog archive (/blog/) with the latest essay highlighted
- * in the Featured editorial stage at the top and the remaining essays underneath.
- * Matches the Home showcase interactivity (hover/focus preview & category filter).
+ * Dedicated SEO-friendly blog archive (/blog/) featuring:
+ * - Library header & exact filters (Todas las publicaciones · Percepción · Consciencia · Responsabilidad)
+ * - Featured essay stage + archive rows
+ * - Closing calls to continue reading and stay in touch (/comunidad/)
  */
 export function BlogIndexPage({
   posts,
   copy,
+  initialFilter,
   onGoHome,
+  onGoCommunity,
   onSelectPost,
 }: BlogIndexPageProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('__all__');
+  const [selectedFilter, setSelectedFilter] = useState<string>(
+    initialFilter || '__all__'
+  );
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
 
-  // Always sort newest first so the latest essay is automatically the Featured blog
+  useEffect(() => {
+    setSelectedFilter(initialFilter || '__all__');
+    setSpotlightId(null);
+  }, [initialFilter]);
+
   const sortedPosts = useMemo(
-    () =>
-      [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    () => [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     [posts]
   );
 
-  const categories = useMemo(
-    () => Array.from(new Set(sortedPosts.map((p) => p.category))),
-    [sortedPosts]
+  const filteredPosts = useMemo(
+    () => sortedPosts.filter((p) => matchesArchiveFilter(p, selectedFilter)),
+    [sortedPosts, selectedFilter]
   );
 
-  const filteredPosts = useMemo(() => {
-    if (selectedCategory === '__all__') return sortedPosts;
-    return sortedPosts.filter((p) => p.category === selectedCategory);
-  }, [sortedPosts, selectedCategory]);
-
-  // Default featured is the newest post inside the current view (or overall)
   const defaultFeatured = filteredPosts[0] ?? sortedPosts[0];
   const restPosts = filteredPosts.slice(1);
 
-  // Interactive preview: hovering/focusing an essay below updates the Featured stage
   const spotlightPost = useMemo(() => {
     if (spotlightId) {
       const match = filteredPosts.find((p) => p.id === spotlightId);
@@ -92,10 +113,7 @@ export function BlogIndexPage({
         </nav>
 
         {/* Archive Header */}
-        <header
-          className="pb-10 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <header className="mb-14 sm:mb-16">
           <span className="eyebrow mb-5">{copy.blog.archiveEyebrow}</span>
           <h1
             className="title-shadow text-[clamp(2.5rem,5.6vw,4.6rem)] font-black leading-[1.05] tracking-[-0.025em] mb-5"
@@ -105,13 +123,13 @@ export function BlogIndexPage({
             <span className="accent-it">{copy.blog.archiveTitleAccent}</span>
           </h1>
           <p
-            className="body-shadow text-[clamp(1.02rem,1.6vw,1.18rem)] max-w-[660px] font-light leading-[1.72]"
+            className="body-shadow text-[clamp(1.02rem,1.6vw,1.18rem)] max-w-[680px] font-light leading-[1.72]"
             style={{ color: 'var(--text-body)' }}
           >
             {copy.blog.archiveLead}
           </p>
 
-          {/* Quiet Category Filter Tabs */}
+          {/* Filter Tabs: Todas las publicaciones · Percepción · Consciencia · Responsabilidad */}
           <div
             role="group"
             aria-label={copy.blog.breadcrumbBlog}
@@ -120,29 +138,29 @@ export function BlogIndexPage({
             <button
               type="button"
               onClick={() => {
-                setSelectedCategory('__all__');
+                setSelectedFilter('__all__');
                 setSpotlightId(null);
               }}
-              aria-pressed={selectedCategory === '__all__'}
+              aria-pressed={selectedFilter === '__all__'}
               className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
-                selectedCategory === '__all__' ? 'active' : ''
+                selectedFilter === '__all__' ? 'active' : ''
               }`}
             >
-              {copy.blog.allCategories}
-              <span className="ml-1.5 opacity-60 tabular-nums">
-                ({sortedPosts.length})
-              </span>
+              {copy.blog.archiveAllFilter}
             </button>
 
-            {categories.map((category) => {
-              const count = sortedPosts.filter((p) => p.category === category).length;
-              const isActive = selectedCategory === category;
+            {copy.blog.archiveFilters.map((filter) => {
+              const isActive =
+                selectedFilter.toLowerCase() === filter.toLowerCase() ||
+                (filter === 'Percepción' && selectedFilter === 'Perception') ||
+                (filter === 'Consciencia' && selectedFilter === 'Consciousness') ||
+                (filter === 'Responsabilidad' && selectedFilter === 'Responsibility');
               return (
                 <button
-                  key={category}
+                  key={filter}
                   type="button"
                   onClick={() => {
-                    setSelectedCategory(category);
+                    setSelectedFilter(filter);
                     setSpotlightId(null);
                   }}
                   aria-pressed={isActive}
@@ -150,10 +168,7 @@ export function BlogIndexPage({
                     isActive ? 'active' : ''
                   }`}
                 >
-                  {category}
-                  <span className="ml-1.5 opacity-60 tabular-nums">
-                    ({count})
-                  </span>
+                  {filter}
                 </button>
               );
             })}
@@ -169,11 +184,10 @@ export function BlogIndexPage({
           </p>
         ) : (
           <>
-            {/* 1. FEATURED BLOG STAGE (Latest essay by default) */}
+            {/* 1. FEATURED BLOG STAGE */}
             <article
               onMouseLeave={() => setSpotlightId(null)}
-              className="py-12 sm:py-14 border-b"
-              style={{ borderColor: 'var(--border-subtle)' }}
+              className="mb-16 sm:mb-20"
             >
               <div
                 key={spotlightPost.id}
@@ -271,7 +285,7 @@ export function BlogIndexPage({
 
             {/* 2. REST OF THE ESSAYS BELOW */}
             {restPosts.length > 0 && (
-              <section aria-label={copy.blog.breadcrumbBlog}>
+              <section aria-label={copy.blog.breadcrumbBlog} className="space-y-12 sm:space-y-14">
                 {restPosts.map((post) => {
                   const href = getPostPath(post.id);
                   const isSpotlight = spotlightPost.id === post.id;
@@ -280,8 +294,7 @@ export function BlogIndexPage({
                       key={post.id}
                       onMouseEnter={() => setSpotlightId(post.id)}
                       onFocus={() => setSpotlightId(post.id)}
-                      className="py-10 sm:py-12 border-b transition-opacity duration-300"
-                      style={{ borderColor: 'var(--border-subtle)' }}
+                      className="transition-opacity duration-300"
                     >
                       <a
                         href={href}
@@ -360,8 +373,67 @@ export function BlogIndexPage({
           </>
         )}
 
-        {/* Quiet Bottom Navigation */}
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
+        {/* Latest publications / Continue reading + Closing callout */}
+        <section className="mt-20 pt-4 pb-8 grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div>
+            <h2
+              className="title-shadow text-[1.65rem] font-black tracking-[-0.02em] mb-3"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {copy.blog.archiveLatestTitleStart}
+              <span className="accent-it">{copy.blog.archiveLatestTitleAccent}</span>
+            </h2>
+            <p
+              className="body-shadow text-[1rem] font-light leading-[1.7] mb-6"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {copy.blog.archiveLatestCopy}
+            </p>
+            {spotlightPost && (
+              <a
+                href={getPostPath(spotlightPost.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectPost(spotlightPost.id);
+                }}
+                className="btn-pu btn-pu-ghost btn-pu-sm"
+              >
+                <span>{copy.blog.archiveLatestCta}</span>
+                <ArrowRight size={14} strokeWidth={2} />
+              </a>
+            )}
+          </div>
+
+          <div>
+            <h2
+              className="title-shadow text-[1.65rem] font-black tracking-[-0.02em] mb-3"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {copy.blog.archiveClosingTitleStart}
+              <span className="accent-it">{copy.blog.archiveClosingTitleAccent}</span>
+            </h2>
+            <p
+              className="body-shadow text-[1rem] font-light leading-[1.7] mb-6"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {copy.blog.archiveClosingCopy}
+            </p>
+            <a
+              href="/comunidad/"
+              onClick={(e) => {
+                e.preventDefault();
+                onGoCommunity();
+              }}
+              className="btn-pu btn-pu-primary btn-pu-sm"
+            >
+              <span>{copy.blog.archiveClosingCta}</span>
+              <ArrowRight size={14} strokeWidth={2} />
+            </a>
+          </div>
+        </section>
+
+        {/* Quiet Back Home */}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
           <a
             href="/"
             onClick={(e) => {
@@ -372,15 +444,6 @@ export function BlogIndexPage({
           >
             <ArrowLeft size={14} strokeWidth={1.8} />
             <span>{copy.blog.backToHome}</span>
-          </a>
-
-          <a
-            href={SITE_DATA.links.amazonBook}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-pu btn-pu-primary btn-pu-sm"
-          >
-            {copy.book.cta}
           </a>
         </div>
       </div>

@@ -1,27 +1,24 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { type LocalizedContent } from '../data/siteData';
+import { type LocalizedContent, type PillarSlug } from '../data/siteData';
 
 interface EditorialPageProps {
   copy: LocalizedContent;
-  onGoHome: () => void;
+  onGoHome: (anchor?: string) => void;
   onGoAuthor: () => void;
-  onGoBook: () => void;
-  onGoCommunity: () => void;
+  onGoDimension: (slug: PillarSlug) => void;
 }
 
 /**
- * Dedicated editorial / project page (/sobre-percepcion/) presenting the
- * origin manifesto, expanded three pillars, and cross-links to Author,
- * Book, and Community pages.
+ * Dedicated project page (/el-proyecto/) with Bold+Italic typography
+ * and airy editorial spacing instead of cutting divider lines.
  */
 export function EditorialPage({
   copy,
   onGoHome,
   onGoAuthor,
-  onGoBook,
-  onGoCommunity,
+  onGoDimension,
 }: EditorialPageProps) {
-  const page = copy.pages.editorial;
+  const page = copy.pages.projectPage;
 
   return (
     <main className="relative z-10 pt-[118px] sm:pt-[140px] pb-[96px] px-[6vw]">
@@ -46,187 +43,166 @@ export function EditorialPage({
             /
           </span>
           <span aria-current="page" style={{ color: 'var(--text-primary)' }}>
-            {copy.nav.aboutEditorial}
+            {page.breadcrumbLabel}
           </span>
         </nav>
 
         {/* Hero */}
-        <header
-          className="pb-14 sm:pb-16 border-b max-w-[880px]"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <header className="mb-16 sm:mb-22 max-w-[920px]">
           <span className="eyebrow mb-5">{page.eyebrow}</span>
           <h1
-            className="title-shadow text-[clamp(2.5rem,5.8vw,4.8rem)] font-black leading-[1.04] tracking-[-0.03em] mb-6"
+            className="title-shadow text-[clamp(2.45rem,5.6vw,4.6rem)] font-black leading-[1.04] tracking-[-0.03em] mb-6"
             style={{ color: 'var(--text-primary)' }}
           >
             {page.titleStart}
             <span className="accent-it">{page.titleAccent}</span>
           </h1>
           <p
-            className="body-shadow text-[clamp(1.06rem,1.8vw,1.3rem)] font-light leading-[1.7] max-w-[680px]"
+            className="body-shadow text-[clamp(1.06rem,1.8vw,1.3rem)] font-light leading-[1.72] max-w-[700px]"
             style={{ color: 'var(--text-body)' }}
           >
             {page.subtitle}
           </p>
         </header>
 
-        {/* Origin Manifesto */}
-        <section
-          className="py-16 sm:py-20 border-b max-w-[820px]"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.manifestoEyebrow}</span>
+        {/* ¿Qué es Percepción Universal? */}
+        <section className="mb-16 sm:mb-22 max-w-[820px]">
           <h2
-            className="title-shadow text-[clamp(1.9rem,3.8vw,3.1rem)] font-black tracking-[-0.025em] leading-[1.1] mb-8"
+            className="title-shadow text-[clamp(1.85rem,3.6vw,2.9rem)] font-black tracking-[-0.025em] leading-[1.1] mb-8"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.manifestoTitle}
+            {page.whatIsTitleStart}
+            <span className="accent-it">{page.whatIsTitleAccent}</span>
           </h2>
           <div className="space-y-5">
-            {page.manifestoParagraphs.map((p, idx) => (
+            {page.whatIsParagraphs.map((p, idx) => (
               <p
                 key={idx}
-                className="body-shadow text-[1.06rem] sm:text-[1.14rem] font-light leading-[1.82]"
+                className="body-shadow text-[1.06rem] sm:text-[1.13rem] font-light leading-[1.82]"
                 style={{ color: 'var(--text-body)' }}
               >
                 {p}
               </p>
             ))}
           </div>
-          <blockquote
-            className="mt-11 py-8 border-y text-[clamp(1.4rem,2.8vw,2rem)] italic font-light leading-[1.45] title-shadow"
-            style={{
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            “{page.manifestoQuote}”
-          </blockquote>
         </section>
 
-        {/* Three Expanded Pillars */}
-        <section
-          className="py-16 sm:py-20 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.pillarsEyebrow}</span>
+        {/* El despertar como camino */}
+        <section className="mb-16 sm:mb-22 max-w-[820px]">
           <h2
-            className="title-shadow text-[clamp(1.9rem,3.8vw,3.1rem)] font-black tracking-[-0.025em] leading-[1.1] mb-12 max-w-[740px]"
+            className="title-shadow text-[clamp(1.85rem,3.6vw,2.9rem)] font-black tracking-[-0.025em] leading-[1.1] mb-8"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.pillarsTitle}
+            {page.pathTitleStart}
+            <span className="accent-it">{page.pathTitleAccent}</span>
+          </h2>
+          <div className="space-y-5">
+            {page.pathParagraphs.map((p, idx) => (
+              <p
+                key={idx}
+                className="body-shadow text-[1.06rem] sm:text-[1.13rem] font-light leading-[1.82]"
+                style={{ color: 'var(--text-body)' }}
+              >
+                {p}
+              </p>
+            ))}
+          </div>
+        </section>
+
+        {/* Los fundamentos de Percepción Universal */}
+        <section className="mb-16 sm:mb-22">
+          <h2
+            className="title-shadow text-[clamp(1.85rem,3.6vw,2.9rem)] font-black tracking-[-0.025em] leading-[1.1] mb-10 max-w-[780px]"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {page.foundationsTitleStart}
+            <span className="accent-it">{page.foundationsTitleAccent}</span>
           </h2>
 
-          <div
-            className="border-t"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
-            {page.pillars.map((pillar) => (
-              <article
-                key={pillar.num}
-                className="grid grid-cols-1 md:grid-cols-[120px_1fr] gap-4 md:gap-10 py-11 border-b items-start"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
-                <span
-                  className="body-shadow text-[0.82rem] font-bold tracking-[0.22em] pt-1.5 tabular-nums"
-                  style={{ color: 'var(--text-secondary)' }}
+          <div className="space-y-4">
+            {page.foundations.map((item) => {
+              const slashIdx = item.title.indexOf('/');
+              const prefix = slashIdx >= 0 ? item.title.slice(0, slashIdx + 2) : '';
+              const label = slashIdx >= 0 ? item.title.slice(slashIdx + 2) : item.title;
+              return (
+                <a
+                  key={item.num}
+                  href={`/${item.routeSlug}/`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onGoDimension(item.routeSlug);
+                  }}
+                  className="blog-row-pu grid grid-cols-1 md:grid-cols-[260px_1fr_auto] gap-4 md:gap-10 py-7 px-3 items-baseline no-underline"
                 >
-                  {pillar.num}
-                </span>
-                <div className="max-w-[720px]">
-                  <h3
-                    className="title-shadow text-[clamp(1.8rem,3.6vw,2.75rem)] font-black tracking-[-0.028em] leading-[1.08] mb-3"
+                  <span
+                    className="title-shadow text-[clamp(1.35rem,2.4vw,1.8rem)] font-black tracking-[-0.02em]"
                     style={{ color: 'var(--text-primary)' }}
                   >
-                    {pillar.title}
-                    <span className="accent-it">.</span>
-                  </h3>
-                  <p
-                    className="body-shadow text-[1.12rem] font-normal leading-[1.6] mb-3.5"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {pillar.lead}
-                  </p>
-                  <p
-                    className="body-shadow text-[1.02rem] font-light leading-[1.8]"
+                    {prefix}
+                    <span className="accent-it">{label}</span>
+                  </span>
+                  <span
+                    className="body-shadow text-[1.04rem] font-light leading-[1.72]"
                     style={{ color: 'var(--text-body)' }}
                   >
-                    {pillar.body}
-                  </p>
-                </div>
-              </article>
-            ))}
+                    {item.body}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="blog-arrow-pu inline-flex justify-self-end transition-all duration-350"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <ArrowRight size={18} strokeWidth={1.8} />
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </section>
 
-        {/* Cross-links to Author, Book, and Community */}
-        <section className="pt-16">
-          <span className="eyebrow mb-4">{page.nextStepsEyebrow}</span>
+        {/* Una búsqueda compartida */}
+        <section className="max-w-[820px]">
           <h2
-            className="title-shadow text-[clamp(1.65rem,3vw,2.4rem)] font-black tracking-[-0.02em] mb-10"
+            className="title-shadow text-[clamp(1.85rem,3.6vw,2.9rem)] font-black tracking-[-0.025em] leading-[1.1] mb-8"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.nextStepsTitle}
+            {page.sharedTitleStart}
+            <span className="accent-it">{page.sharedTitleAccent}</span>
           </h2>
-
-          <div
-            className="border-t"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
-            {[
-              {
-                href: '/sobre-erick/',
-                title: page.linkAuthorTitle,
-                desc: page.linkAuthorDesc,
-                onClick: onGoAuthor,
-              },
-              {
-                href: '/libros/la-clave-de-la-vibracion/',
-                title: page.linkBookTitle,
-                desc: page.linkBookDesc,
-                onClick: onGoBook,
-              },
-              {
-                href: '/comunidad/',
-                title: page.linkCommunityTitle,
-                desc: page.linkCommunityDesc,
-                onClick: onGoCommunity,
-              },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  item.onClick();
-                }}
-                className="blog-row-pu grid grid-cols-1 md:grid-cols-[280px_1fr_auto] gap-3 md:gap-8 items-baseline py-8 px-2 border-b no-underline"
+          <div className="space-y-5 mb-10">
+            {page.sharedParagraphs.map((p, idx) => (
+              <p
+                key={idx}
+                className="body-shadow text-[1.06rem] sm:text-[1.13rem] font-light leading-[1.82]"
+                style={{ color: 'var(--text-body)' }}
               >
-                <span
-                  className="title-shadow text-[clamp(1.2rem,2vw,1.55rem)] font-bold tracking-[-0.015em]"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {item.title}
-                </span>
-                <span
-                  className="body-shadow text-[0.98rem] font-light leading-[1.65]"
-                  style={{ color: 'var(--text-body)' }}
-                >
-                  {item.desc}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="blog-arrow-pu inline-flex justify-self-end transition-all duration-350"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <ArrowRight size={18} strokeWidth={1.8} />
-                </span>
-              </a>
+                {p}
+              </p>
             ))}
           </div>
 
-          <div className="mt-12">
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/#camino"
+              onClick={(e) => {
+                e.preventDefault();
+                onGoHome('camino');
+              }}
+              className="btn-pu btn-pu-primary"
+            >
+              <span>{page.ctaPrimary}</span>
+              <ArrowRight size={15} strokeWidth={2} />
+            </a>
+            <a
+              href="/sobre-erick/"
+              onClick={(e) => {
+                e.preventDefault();
+                onGoAuthor();
+              }}
+              className="btn-pu btn-pu-ghost"
+            >
+              {page.ctaSecondary}
+            </a>
             <a
               href="/"
               onClick={(e) => {

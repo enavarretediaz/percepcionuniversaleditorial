@@ -102,7 +102,7 @@ export function LegalPage({
         </div>
 
         {/* Hero title */}
-        <header className="pb-10 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+        <header className="mb-12">
           <span className="eyebrow mb-5">
             {doc.eyebrow} · {doc.updatedAt}
           </span>
@@ -116,11 +116,7 @@ export function LegalPage({
         </header>
 
         {/* Quiet section index */}
-        <nav
-          aria-label={ui.indexLabel}
-          className="py-8 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <nav aria-label={ui.indexLabel} className="mb-14">
           <span
             className="block text-[0.7rem] font-bold uppercase tracking-[0.2em] mb-4 body-shadow"
             style={{ color: 'var(--text-secondary)' }}
@@ -142,13 +138,12 @@ export function LegalPage({
         </nav>
 
         {/* Full legal content sections */}
-        <div className="pt-10 space-y-12">
+        <div className="space-y-14">
           {doc.sections.map((section, idx) => (
             <section
               key={idx}
               id={`legal-sec-${idx + 1}`}
-              className="scroll-mt-[112px] pb-10 border-b last:border-b-0 last:pb-0"
-              style={{ borderColor: 'var(--border-subtle)' }}
+              className="scroll-mt-[112px]"
             >
               <h2
                 className="title-shadow text-[clamp(1.3rem,2.4vw,1.7rem)] font-black tracking-[-0.015em] leading-[1.25] mb-5"
@@ -184,10 +179,7 @@ export function LegalPage({
         </div>
 
         {/* Bottom navigation between legal pages & home */}
-        <div
-          className="mt-14 pt-9 border-t flex flex-wrap items-center justify-between gap-4"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <div className="mt-16 pt-4 flex flex-wrap items-center justify-between gap-4">
           <a
             href="/"
             onClick={(e) => {

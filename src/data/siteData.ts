@@ -42,7 +42,7 @@ export interface PostItem {
 export const BLOG_POST_SLUGS: Record<string, string> = {
   'post-01': 'por-que-dos-personas-viven-el-mismo-hecho-de-formas-opuestas',
   'post-02': 'la-atencion-como-recurso-escaso-en-la-era-del-ruido-digital',
-  'post-03': 'preguntas-incomodas-para-reevaluar-tus-certezas-cotidianas',
+  'post-03': 'experimentamos-la-realidad-o-la-interpretamos',
   'post-04': 'el-silencio-como-herramienta-para-escuchar-lo-que-ya-piensas',
   'post-05': 'memoria-selectiva-como-editamos-el-pasado-sin-darnos-cuenta',
   'post-06': 'habitar-el-presente-cuando-la-mente-siempre-se-adelanta',
@@ -70,8 +70,43 @@ export interface LegalDocument {
   }[];
 }
 
+export type PillarSlug = 'percepcion' | 'consciencia' | 'responsabilidad';
+
+export interface SplitText {
+  start: string;
+  accent: string;
+}
+
+export interface DimensionPageContent {
+  slug: PillarSlug;
+  metaTitle: string;
+  metaDescription: string;
+  breadcrumbLabel: string;
+  eyebrow: string;
+  titleStart: string;
+  titleAccent: string;
+  subtitle: string;
+  blocks: {
+    headingStart: string;
+    headingAccent: string;
+    body: string;
+  }[];
+  exploreHeadingStart: string;
+  exploreHeadingAccent: string;
+  exploreCopy: string;
+  topicsLabel: string;
+  topics: string;
+  exploreCta: string;
+  nextHeading: string;
+  nextCopy: string;
+  nextCta: string;
+  nextRoute: 'consciencia' | 'responsabilidad' | 'home';
+  nextAnchor?: string;
+}
+
 export interface LocalizedContent {
   meta: {
+    homeMetaTitle: string;
     brandLabel: string;
     homeAriaLabel: string;
     skipLabel: string;
@@ -87,15 +122,20 @@ export interface LocalizedContent {
     themeToDark: string;
   };
   nav: {
+    home: string;
+    explore: string;
     blog: string;
-    about: string;
     aboutErick: string;
-    aboutEditorial: string;
-    pillars: string;
-    book: string;
-    project: string;
+    aboutProject: string;
     community: string;
+    perception: string;
+    consciousness: string;
+    responsibility: string;
+    works: string;
+    experiments: string;
     bookFull: string;
+    purposeLabel: string;
+    pathLabel: string;
   };
   sections: EditorialSection[];
   hero: {
@@ -109,6 +149,36 @@ export interface LocalizedContent {
     scrollLabel: string;
     isotipoAlt: string;
   };
+  purpose: {
+    eyebrow: string;
+    titleStart: string;
+    titleAccent: string;
+    paragraphs: string[];
+    cta: string;
+  };
+  awakeningPath: {
+    titleStart: string;
+    titleAccent: string;
+    paragraphs: string[];
+  };
+  pillars: {
+    id: string;
+    routeSlug: PillarSlug;
+    num: string;
+    eyebrow: string;
+    titleStart: string;
+    titleAccent: string;
+    copy: string;
+    topicsLabel: string;
+    topics: string[];
+    cta: string;
+  }[];
+  pillar3Experiment: {
+    eyebrow: string;
+    titleStart: string;
+    titleAccent: string;
+    copy: string;
+  };
   blog: {
     eyebrow: string;
     titleStart: string;
@@ -121,6 +191,16 @@ export interface LocalizedContent {
     archiveTitleStart: string;
     archiveTitleAccent: string;
     archiveLead: string;
+    archiveAllFilter: string;
+    archiveFilters: string[];
+    archiveLatestTitleStart: string;
+    archiveLatestTitleAccent: string;
+    archiveLatestCopy: string;
+    archiveLatestCta: string;
+    archiveClosingTitleStart: string;
+    archiveClosingTitleAccent: string;
+    archiveClosingCopy: string;
+    archiveClosingCta: string;
     archiveMetaTitle: string;
     archiveMetaDescription: string;
     breadcrumbHome: string;
@@ -132,13 +212,6 @@ export interface LocalizedContent {
     previewLabel: string;
     archiveCountLabel: string;
   };
-  pillars: {
-    id: string;
-    eyebrow: string;
-    title: string;
-    titleAccent: string;
-    copy: string;
-  }[];
   book: {
     eyebrow: string;
     titleStart: string;
@@ -148,42 +221,35 @@ export interface LocalizedContent {
     copy: string;
     highlights: [string, string, string];
     cta: string;
+    ctaSecondary: string;
     coverAria: string;
     coverAlt: string;
-  };
-  tiktok: {
-    eyebrow: string;
-    titleStart: string;
-    titleAccent: string;
-    copy: string;
-    cta: string;
-  };
-  project: {
-    eyebrow: string;
-    titleStart: string;
-    titleAccent: string;
-    copy: string;
   };
   author: {
     eyebrow: string;
     titleStart: string;
     titleAccent: string;
     role: string;
-    p1: string;
+    p1Paragraphs: string[];
     p2: string;
+    ctaAbout: string;
     ctaAuthor: string;
-    ctaSite: string;
+    ctaTiktok: string;
     isotipoAlt: string;
   };
   start: {
     eyebrow: string;
     titleStart: string;
     titleAccent: string;
-    copyStart: string;
-    copyBook: string;
-    copyEnd: string;
-    ctaPrimary: string;
-    ctaSecondary: string;
+    copy: string;
+    channels: {
+      id: 'tiktok' | 'instagram' | 'youtube';
+      eyebrow: string;
+      title: string;
+      copy: string;
+      cta: string;
+      href: string;
+    }[];
   };
   community: {
     eyebrow: string;
@@ -193,6 +259,7 @@ export interface LocalizedContent {
     placeholder: string;
     emailAria: string;
     cta: string;
+    secondaryCta: string;
     errorInvalid: string;
     successPrefix: string;
     successSuffix: string;
@@ -208,13 +275,6 @@ export interface LocalizedContent {
     logoAria: string;
     tagline: string;
     exploreTitle: string;
-    exploreHome: string;
-    exploreBlog: string;
-    exploreConcepts: string;
-    exploreBook: string;
-    exploreAboutErick: string;
-    exploreEditorial: string;
-    exploreCommunity: string;
     connectTitle: string;
     connectTiktok: string;
     connectAmazon: string;
@@ -223,97 +283,123 @@ export interface LocalizedContent {
     legalPrivacy: string;
     legalNotice: string;
     legalSitemap: string;
-    rights: string;
+    bottomLinePrefix: string;
+    designedByLabel: string;
     backToTop: string;
     backToTopAria: string;
-    designerPrefix: string;
-    designerName: string;
   };
   pages: {
+    projectPage: {
+      metaTitle: string;
+      metaDescription: string;
+      breadcrumbLabel: string;
+      eyebrow: string;
+      titleStart: string;
+      titleAccent: string;
+      subtitle: string;
+      whatIsTitleStart: string;
+      whatIsTitleAccent: string;
+      whatIsParagraphs: string[];
+      pathTitleStart: string;
+      pathTitleAccent: string;
+      pathParagraphs: string[];
+      foundationsTitleStart: string;
+      foundationsTitleAccent: string;
+      foundations: {
+        num: string;
+        routeSlug: PillarSlug;
+        title: string;
+        body: string;
+      }[];
+      sharedTitleStart: string;
+      sharedTitleAccent: string;
+      sharedParagraphs: string[];
+      ctaPrimary: string;
+      ctaSecondary: string;
+    };
     aboutErick: {
       metaTitle: string;
       metaDescription: string;
+      breadcrumbLabel: string;
       eyebrow: string;
       titleStart: string;
       titleAccent: string;
-      role: string;
       subtitle: string;
+      intro: string;
       portraitAlt: string;
-      portraitNote: string;
-      trajectoryEyebrow: string;
-      trajectoryTitle: string;
-      trajectory: {
-        period: string;
-        heading: string;
-        body: string;
+      sections: {
+        headingStart: string;
+        headingAccent: string;
+        paragraphs: string[];
       }[];
-      philosophyEyebrow: string;
-      philosophyTitle: string;
-      philosophyParagraphs: string[];
-      philosophyQuote: string;
-      ctaBlog: string;
-      tiktokEyebrow: string;
-      tiktokTitleStart: string;
-      tiktokTitleAccent: string;
-      tiktokCopy: string;
-      tiktokCta: string;
-      linkEditorial: string;
-      linkBook: string;
-      linkCommunity: string;
+      closingHeadingStart: string;
+      closingHeadingAccent: string;
+      closingCopy: string;
+      ctaPrimary: string;
+      ctaSecondary: string;
+      signatureName: string;
+      signatureRole: string;
     };
-    editorial: {
+    dimensions: Record<PillarSlug, DimensionPageContent>;
+    worksIndex: {
       metaTitle: string;
       metaDescription: string;
+      breadcrumbLabel: string;
       eyebrow: string;
       titleStart: string;
       titleAccent: string;
       subtitle: string;
-      manifestoEyebrow: string;
-      manifestoTitle: string;
-      manifestoParagraphs: string[];
-      manifestoQuote: string;
-      pillarsEyebrow: string;
-      pillarsTitle: string;
-      pillars: {
-        num: string;
-        title: string;
+      publishedHeadingStart: string;
+      publishedHeadingAccent: string;
+      publishedLead: string;
+      bookTitle: string;
+      bookSubtitle: string;
+      ctaDiscover: string;
+      ctaBuyAmazon: string;
+      closingNote: string;
+      additionalBooks: {
+        id: 'ego' | 'permanece';
+        eyebrow: string;
+        titleStart: string;
+        titleAccent: string;
+        subtitle?: string;
+        coverImage: string;
+        coverAlt: string;
+        coverAria: string;
+        amazonUrl: string;
         lead: string;
-        body: string;
+        introParagraphs: string[];
+        bulletsTitle?: string;
+        bullets?: string[];
+        bridgeParagraphs?: string[];
+        idealTitle?: string;
+        idealItems?: string[];
+        closingParagraphs: string[];
       }[];
-      nextStepsEyebrow: string;
-      nextStepsTitle: string;
-      linkAuthorTitle: string;
-      linkAuthorDesc: string;
-      linkBookTitle: string;
-      linkBookDesc: string;
-      linkCommunityTitle: string;
-      linkCommunityDesc: string;
     };
     bookLanding: {
       metaTitle: string;
       metaDescription: string;
+      breadcrumbWorks: string;
       eyebrow: string;
       titleStart: string;
       titleAccent: string;
+      titlePlain: string;
       subtitle: string;
-      lead: string;
+      intro: string;
       ctaBuy: string;
-      ctaAuthor: string;
-      synopsisEyebrow: string;
-      synopsisTitle: string;
-      synopsisParagraphs: string[];
-      synopsisQuote: string;
-      forWhoEyebrow: string;
-      forWhoTitle: string;
-      forWhoItems: string[];
-      insideEyebrow: string;
-      insideTitle: string;
+      beyondTitleStart: string;
+      beyondTitleAccent: string;
+      beyondParagraphs: string[];
+      insideTitleStart: string;
+      insideTitleAccent: string;
       insideItems: {
         num: string;
         title: string;
         desc: string;
       }[];
-      closingTitle: string;
+      closingTitleStart: string;
+      closingTitleAccent: string;
       closingCopy: string;
       closingCta: string;
     };
@@ -323,7 +409,10 @@ export interface LocalizedContent {
       eyebrow: string;
       titleStart: string;
       titleAccent: string;
-      lead: string;
+      copy: string;
+      surveyEyebrow: string;
+      surveyTitleStart: string;
+      surveyTitleAccent: string;
       stepLabel: string;
       ofLabel: string;
       prev: string;
@@ -331,29 +420,26 @@ export interface LocalizedContent {
       submit: string;
       submitting: string;
       step1: {
-        eyebrow: string;
         title: string;
         hint: string;
         options: string[];
-        errorRequired: string;
+        errorEmpty: string;
       };
       step2: {
-        eyebrow: string;
         title: string;
         hint: string;
         options: string[];
-        errorRequired: string;
+        errorEmpty: string;
       };
       step3: {
-        eyebrow: string;
         title: string;
         hint: string;
         placeholder: string;
         optionalTag: string;
       };
       step4: {
-        eyebrow: string;
         title: string;
+        hint: string;
         nameLabel: string;
         namePlaceholder: string;
         emailLabel: string;
@@ -367,12 +453,29 @@ export interface LocalizedContent {
       };
       success: {
         eyebrow: string;
-        title: string;
+        titleStart: string;
+        titleAccent: string;
         message: string;
         backHome: string;
         goBlog: string;
       };
       errorSubmit: string;
+    };
+    experimentsPage: {
+      metaTitle: string;
+      metaDescription: string;
+      breadcrumbLabel: string;
+      eyebrow: string;
+      titleStart: string;
+      titleAccent: string;
+      copy: string;
+      cards: {
+        num: string;
+        title: string;
+        desc: string;
+      }[];
+      ctaStart: string;
+      activeBadge: string;
     };
   };
   posts: PostItem[];
@@ -392,10 +495,17 @@ export const SITE_DATA = {
   tiktokHandle: '@percepcionuniversal',
   links: {
     tiktok: 'https://www.tiktok.com/@percepcionuniversal',
+    instagram: 'https://www.instagram.com/percepcionuniversal',
+    youtube: 'https://www.youtube.com/@percepcionuniversal',
     amazonBook:
       'https://www.amazon.com.au/CLAVE-VIBRACI%C3%93N-CONCIENCIA-CREACI%C3%93N-CONSCIENTE-ebook/dp/B0FXNC6ZQC?ref_=ast_author_mpb',
+    amazonBookEgo:
+      'https://www.amazon.com.br/dp/B0F3685PWR?lv=shuf&channelId=425&plpRedirect=mhFallback',
+    amazonBookPermanece:
+      'https://www.amazon.com.br/Todo-lo-que-permance-Spanish-ebook/dp/B0F9R55FLZ?ref_=ast_author_dp&th=1&psc=1',
     amazonAuthor:
       'https://www.amazon.com.au/stores/Erick-Navarrete/author/B0F9SJG9Y8?ref=ap_rdr&shoppingPortalEnabled=true',
+    erickWebsite: 'https://www.ericknavarrete.com',
   },
   assets: {
     darkHorizontal: '/assets/brand/logo-dark-horizontal.png',
@@ -404,6 +514,8 @@ export const SITE_DATA = {
     lightStacked: '/assets/brand/logo-light-stacked.png',
     lightIsotipo: '/assets/brand/isotipo-light.png',
     bookCover: 'https://m.media-amazon.com/images/I/61QvVXCq8IL._SL1500_.jpg',
+    bookCoverEgo: '/assets/aistudio/image_39a9d109.png',
+    bookCoverPermanece: '/assets/aistudio/image_8ca8588b.png',
   },
 } as const;
 
@@ -518,8 +630,8 @@ const ES_POSTS: PostItem[] = [
   },
   {
     id: 'post-03',
-    slug: 'preguntas-incomodas-para-reevaluar-tus-certezas-cotidianas',
-    canonicalSlug: 'preguntas-incomodas-para-reevaluar-tus-certezas-cotidianas',
+    slug: 'experimentamos-la-realidad-o-la-interpretamos',
+    canonicalSlug: 'experimentamos-la-realidad-o-la-interpretamos',
     category: 'Espiritualidad',
     readTime: '6 min',
     date: 'Ensayo 03',
@@ -528,11 +640,10 @@ const ES_POSTS: PostItem[] = [
     coverImage: '/src/assets/images/essay_questions_cover_1797799693325.jpg',
     coverAlt: 'Arquitectura minimalista en escala de grises evocando preguntas esenciales',
     coverCaption: 'Las preguntas honestas abren espacio donde las certezas rígidas se cierran.',
-    title: 'Preguntas incómodas para reevaluar tus certezas cotidianas',
-    subtitle:
-      'Una espiritualidad con los pies en la tierra no busca respuestas que calmen el ego, sino preguntas capaces de abrir espacio.',
+    title: '¿Experimentamos la realidad o la interpretamos?',
+    subtitle: 'Lorem ipsum',
     metaDescription:
-      'Tres preguntas incómodas y honestas para revisar tus metas, tu diálogo interno y tus decisiones desde una espiritualidad práctica.',
+      '¿Experimentamos la realidad o la interpretamos? Tres preguntas incómodas y honestas para revisar tus metas, tu diálogo interno y tus decisiones desde una espiritualidad práctica.',
     content: [
       {
         type: 'paragraph',
@@ -829,8 +940,8 @@ const EN_POSTS: PostItem[] = [
   },
   {
     id: 'post-03',
-    slug: 'uncomfortable-questions-to-reexamine-daily-certainties',
-    canonicalSlug: 'preguntas-incomodas-para-reevaluar-tus-certezas-cotidianas',
+    slug: 'do-we-experience-reality-or-interpret-it',
+    canonicalSlug: 'experimentamos-la-realidad-o-la-interpretamos',
     category: 'Spirituality',
     readTime: '6 min',
     date: 'Essay 03',
@@ -839,11 +950,10 @@ const EN_POSTS: PostItem[] = [
     coverImage: '/src/assets/images/essay_questions_cover_1797799693325.jpg',
     coverAlt: 'Minimalist monochrome architecture evoking essential questions',
     coverCaption: 'Honest questions open space where rigid certainties close in.',
-    title: 'Uncomfortable questions to re-examine your everyday certainties',
-    subtitle:
-      'Grounded spirituality does not hunt for answers that soothe the ego, but for questions capable of creating space.',
+    title: 'Do we experience reality or interpret it?',
+    subtitle: 'Lorem ipsum',
     metaDescription:
-      'Three uncomfortable questions to examine your goals, inner dialogue, and postponed choices through practical spirituality.',
+      'Do we experience reality or interpret it? Three uncomfortable questions to examine your goals, inner dialogue, and postponed choices through practical spirituality.',
     content: [
       {
         type: 'paragraph',
@@ -1032,6 +1142,7 @@ const EN_POSTS: PostItem[] = [
 export const CONTENT: Record<Language, LocalizedContent> = {
   es: {
     meta: {
+      homeMetaTitle: 'Percepción Universal — Percepción, consciencia y responsabilidad',
       brandLabel: 'Percepción Universal',
       homeAriaLabel: 'Percepción Universal Inicio',
       skipLabel: 'Saltar al contenido',
@@ -1047,61 +1158,156 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       themeToDark: 'Cambiar a tema oscuro',
     },
     nav: {
+      home: 'Inicio',
+      explore: 'Explorar',
       blog: 'Blog',
-      about: 'Sobre',
       aboutErick: 'Sobre Erick',
-      aboutEditorial: 'La Editorial',
-      pillars: 'Pilares',
-      book: 'Libro',
-      project: 'Proyecto',
+      aboutProject: 'El Proyecto',
       community: 'Comunidad',
+      perception: 'Percepción',
+      consciousness: 'Consciencia',
+      responsibility: 'Responsabilidad',
+      works: 'Obras',
+      experiments: 'Experimentos',
       bookFull: 'La clave de la vibración',
+      purposeLabel: 'El Propósito',
+      pathLabel: 'El camino del despertar',
     },
     sections: [
       { id: 'inicio', label: 'Inicio', shortTitle: 'Inicio' },
-      { id: 'blog', label: 'Blog / Ensayos', shortTitle: 'Blog' },
+      { id: 'proposito', label: 'Propósito', shortTitle: 'Propósito' },
+      { id: 'camino', label: 'Pilares', shortTitle: 'Pilares' },
       { id: 'pilar-percepcion', label: '01 · Percepción', shortTitle: 'Percepción' },
-      { id: 'juego-percepcion', label: 'Juego · Percepción', shortTitle: 'Juego' },
       { id: 'pilar-consciencia', label: '02 · Consciencia', shortTitle: 'Consciencia' },
-      {
-        id: 'pilar-espiritualidad',
-        label: '03 · Espiritualidad práctica',
-        shortTitle: 'Espiritualidad',
-      },
+      { id: 'pilar-responsabilidad', label: '03 · Responsabilidad', shortTitle: 'Responsabilidad' },
+      { id: 'experimento-pilar3', label: 'Experimento', shortTitle: 'Experimento' },
+      { id: 'blog', label: 'Blog', shortTitle: 'Blog' },
       { id: 'libro', label: 'La clave de la vibración', shortTitle: 'Libro' },
-      { id: 'tiktok', label: 'TikTok', shortTitle: 'TikTok' },
-      { id: 'proyecto', label: 'El proyecto', shortTitle: 'Proyecto' },
-      { id: 'autor', label: 'Erick Navarrete', shortTitle: 'Autor' },
-      { id: 'empieza', label: 'Empieza hoy', shortTitle: 'Empieza' },
+      { id: 'autor', label: 'Sobre el proyecto', shortTitle: 'Autor' },
+      { id: 'empieza', label: 'Empieza hoy', shortTitle: 'Empieza hoy' },
       { id: 'comunidad', label: 'Comunidad', shortTitle: 'Comunidad' },
       { id: 'footer', label: 'Pie editorial', shortTitle: 'Cierre' },
     ],
     hero: {
-      eyebrow: 'Bitácora editorial',
-      titleStart: 'No vemos la realidad tal como es; la vemos tal como la ',
-      titleAccent: 'interpretamos.',
-      lead: 'Un archivo vivo de ensayos, notas y preguntas sobre percepción, consciencia y espiritualidad práctica. Cada texto nace para leerse con calma y cuestionar el piloto automático.',
-      ctaPrimary: 'Explorar artículos',
-      ctaSecondary: 'La clave de la vibración',
+      eyebrow: 'Percepción Universal',
+      titleStart: 'La realidad que vemos es solo un reflejo de nuestro ',
+      titleAccent: 'estado de consciencia.',
+      lead: 'Una exploración de la consciencia, la percepción y las ideas que nos ayudan a comprender nuestra existencia.',
+      ctaPrimary: 'Explorar contenido',
+      ctaSecondary: 'Conoce el proyecto',
       scrollAria: 'Desplazar hacia abajo',
       scrollLabel: 'Scroll',
       isotipoAlt: 'Isotipo oficial de Percepción Universal',
     },
+    purpose: {
+      eyebrow: 'El Propósito',
+      titleStart: 'La observación de ',
+      titleAccent: 'nuestra propia realidad',
+      paragraphs: [
+        'Vivimos interpretando lo que creemos que vemos del mundo. Lo hacemos a través de nuestros pensamientos, experiencias, emociones, creencias y expectativas. Pero pocas veces nos detenemos a observar cómo construimos esa interpretación.',
+        'Percepción Universal nace de esa curiosidad: explorar los mecanismos que condicionan nuestra experiencia, cuestionar aquello que damos por sentado y descubrir nuevas formas de comprendernos a nosotros mismos y al universo que habitamos.',
+        'No se trata de encontrar respuestas definitivas, sino de aprender a formular mejores preguntas.',
+      ],
+      cta: 'Explora el manifiesto completo',
+    },
+    awakeningPath: {
+      titleStart: 'Tres dimensiones de ',
+      titleAccent: 'un mismo camino.',
+      paragraphs: [
+        'El camino del despertar comienza cuando dejamos de dar por sentada nuestra manera de ver el mundo. A través de la percepción, aprendemos a reconocer nuestros propios filtros, que condicionan la manera en la que experimentamos la vida. A través de la consciencia, exploramos aquello que somos más allá de nuestras identificaciones. Y a través de la responsabilidad, llevamos esa comprensión a nuestra manera de vivir.',
+        'Tres dimensiones que se complementan en una misma búsqueda: conocernos, comprendernos y transformar nuestra relación con nosotros mismos y con el universo que habitamos.',
+      ],
+    },
+    pillars: [
+      {
+        id: 'pilar-percepcion',
+        routeSlug: 'percepcion',
+        num: '01',
+        eyebrow: 'PERCEPCIÓN',
+        titleStart: 'Descubrir desde dónde ',
+        titleAccent: 'estoy observando.',
+        copy: 'Nuestra percepción está condicionada por pensamientos, creencias, emociones y experiencias. Explorarla nos permite reconocer los filtros a través de los cuales interpretamos el mundo y a nosotros mismos.',
+        topicsLabel: 'TEMAS',
+        topics: [
+          'Autopercepción',
+          'Realidad',
+          'Creencias',
+          'Psicología',
+          'Ego',
+          'Sesgos cognitivos',
+        ],
+        cta: 'Explorar la percepción',
+      },
+      {
+        id: 'pilar-consciencia',
+        routeSlug: 'consciencia',
+        num: '02',
+        eyebrow: 'CONSCIENCIA',
+        titleStart: 'Explorar quién está ',
+        titleAccent: 'observando todo.',
+        copy: 'Una exploración de la mente y la consciencia más allá de nuestras identificaciones habituales. ¿Somos nuestros pensamientos, nuestra historia o aquello que observa toda nuestra experiencia?',
+        topicsLabel: 'TEMAS',
+        topics: [
+          'Observador',
+          'Presencia',
+          'Ego',
+          'Atención',
+          'Identidad',
+          'Introspección',
+        ],
+        cta: 'Explorar la consciencia',
+      },
+      {
+        id: 'pilar-responsabilidad',
+        routeSlug: 'responsabilidad',
+        num: '03',
+        eyebrow: 'RESPONSABILIDAD',
+        titleStart: 'Hacernos cargo de lo que ',
+        titleAccent: 'comprendemos.',
+        copy: 'La consciencia implica una responsabilidad sobre nuestra manera de vivir. No basta con comprender conceptos o reconocer nuestros patrones: necesitamos integrarlos, cuestionar nuestras acciones y asumir un papel activo en nuestra propia transformación.',
+        topicsLabel: 'TEMAS',
+        topics: [
+          'Coherencia',
+          'Integración',
+          'Responsabilidad personal',
+          'Desapego',
+          'Relaciones',
+          'Transformación',
+        ],
+        cta: 'Explorar la responsabilidad',
+      },
+    ],
+    pillar3Experiment: {
+      eyebrow: 'Experimento Interactivo',
+      titleStart: 'Todavía ',
+      titleAccent: 'no definido',
+      copy: 'todavía no definido.',
+    },
     blog: {
-      eyebrow: 'Archivo / Bitácora',
-      titleStart: 'Últimas ',
-      titleAccent: 'publicaciones',
-      lead: 'Reflexiones diseñadas para profundizar en los temas que abrimos en video y responder a las búsquedas reales sobre cómo funciona la mente.',
-      viewAll: 'Ver todos los ensayos →',
-      readEssay: 'Leer ensayo',
+      eyebrow: 'Blog',
+      titleStart: 'Ideas que invitan a mirar de ',
+      titleAccent: 'otra manera.',
+      lead: 'Ensayos, reflexiones e investigaciones sobre aquello que nos rodea y aquello que sucede dentro de nosotros. Un espacio para profundizar, conectar conceptos y descubrir perspectivas que quizás nunca nos habíamos planteado.',
+      viewAll: 'Ver todos los ensayos',
+      readEssay: 'Leer más',
       allCategories: 'Todos',
-      archiveEyebrow: 'Bitácora editorial',
-      archiveTitleStart: 'Ensayos y ',
-      archiveTitleAccent: 'publicaciones.',
-      archiveLead: 'Un archivo ordenado de textos con texto e imagen sobre percepción, consciencia y espiritualidad práctica. Cada ensayo vive en su propia página para leerse con calma.',
-      archiveMetaTitle: 'Blog y ensayos — Percepción Universal',
+      archiveEyebrow: 'Biblioteca de Percepción Universal',
+      archiveTitleStart: 'Ideas para explorar ',
+      archiveTitleAccent: 'nuestra existencia.',
+      archiveLead: 'Reflexiones, ensayos y preguntas que nacen de la búsqueda por comprender quiénes somos, cómo experimentamos la realidad y cómo podemos vivir desde una mayor consciencia.',
+      archiveAllFilter: 'Todas las publicaciones',
+      archiveFilters: ['Percepción', 'Consciencia', 'Responsabilidad'],
+      archiveLatestTitleStart: 'Últimas ',
+      archiveLatestTitleAccent: 'publicaciones',
+      archiveLatestCopy: 'Ideas que forman parte de una búsqueda en constante evolución.',
+      archiveLatestCta: 'Continuar leyendo',
+      archiveClosingTitleStart: 'Algunas preguntas merecen ',
+      archiveClosingTitleAccent: 'seguir acompañándonos',
+      archiveClosingCopy: 'Si quieres recibir mis próximas reflexiones y publicaciones, podemos seguir explorando juntos.',
+      archiveClosingCta: 'Sigamos en contacto',
+      archiveMetaTitle: 'Blog / Ensayos — Percepción Universal',
       archiveMetaDescription:
-        'Archivo de ensayos sobre percepción, consciencia y espiritualidad práctica. Lee cada publicación completa en percepcionuniversal.com/blog/.',
+        'Reflexiones, ensayos y preguntas sobre percepción, consciencia y responsabilidad en percepcionuniversal.com/blog/.',
       breadcrumbHome: 'Inicio',
       breadcrumbBlog: 'Blog',
       backToBlog: 'Ver todos los ensayos',
@@ -1111,88 +1317,81 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       previewLabel: 'En vista previa',
       archiveCountLabel: 'ensayos',
     },
-    pillars: [
-      {
-        id: 'pilar-percepcion',
-        eyebrow: '01 / PILAR FUNDAMENTAL',
-        title: 'Percepción',
-        titleAccent: '.',
-        copy: 'No es solo lo que entra por los sentidos, sino el filtro invisible con el que traducimos el mundo. Entender cómo percibimos es el primer paso para dejar de reaccionar por inercia y empezar a elegir con criterio.',
-      },
-      {
-        id: 'pilar-consciencia',
-        eyebrow: '02 / PILAR FUNDAMENTAL',
-        title: 'Consciencia',
-        titleAccent: '.',
-        copy: 'La capacidad de darnos cuenta de lo que estamos pensando, sintiendo y haciendo mientras ocurre. Salir del ruido mental para habitar el presente con mayor claridad y honestidad.',
-      },
-      {
-        id: 'pilar-espiritualidad',
-        eyebrow: '03 / PILAR FUNDAMENTAL',
-        title: 'Espiritualidad ',
-        titleAccent: 'práctica.',
-        copy: 'Bajar los conceptos profundos a la vida diaria: cómo te hablas, cómo tomas decisiones, cómo sostienes tus vínculos y qué sentido le das a lo que te pasa, sin dogmas ni fórmulas mágicas.',
-      },
-    ],
     book: {
       eyebrow: 'Obra destacada',
       titleStart: 'La clave de la ',
       titleAccent: 'vibración',
       subtitle: 'Conciencia, energía y creación consciente de la realidad',
-      lead: '¿Alguna vez te preguntaste qué significa realmente que “todo vibre”? Lejos de fórmulas mágicas, este libro aterriza la vibración en lo cotidiano: en tus pensamientos repetidos, tus emociones y tus decisiones automáticas.',
-      copy: 'No se trata de “vibrar alto” todo el tiempo, sino de comprender cómo tu estado interno influye en la forma en que percibes, reaccionas y construyes tu realidad.',
+      lead: 'Algunas preguntas necesitan más espacio para desarrollarse. Esta obra reúne exploraciones sobre cómo nuestro estado interno, nuestros pensamientos y nuestra atención influyen en la manera en que experimentamos lo cotidiano.',
+      copy: 'Lejos de dogmas o promesas instantáneas, el libro propone observación honesta, pensamiento claro y coherencia entre lo que piensas, sientes y haces.',
       highlights: [
-        'Vibración y frecuencia vibratoria aplicadas a la vida diaria.',
-        'La relación entre energía, pensamientos, emociones y resultados.',
-        'Coherencia entre lo que piensas, sientes y haces, desde adentro.',
+        'Exploración aterrizada sobre estados internos, hábitos mentales y percepción.',
+        'La relación cotidiana entre atención, emociones y decisiones.',
+        'Coherencia práctica más allá de los clichés espirituales.',
       ],
-      cta: 'Comprar ahora en Amazon →',
+      cta: 'Ver en Amazon →',
+      ctaSecondary: 'Explorar el libro',
       coverAria: 'Comprar La clave de la vibración en Amazon',
       coverAlt:
         'Portada del libro La clave de la vibración: Conciencia, energía y creación consciente de la realidad',
     },
-    tiktok: {
-      eyebrow: 'En video',
-      titleStart: 'Ideas breves para el ',
-      titleAccent: 'día a día.',
-      copy: 'Antes de convertirse en ensayo, muchas preguntas nacen frente a la cámara. En TikTok comparto cápsulas directas sobre percepción, atención y espiritualidad aplicada para interrumpir el scroll con algo que sí valga la pena pensar.',
-      cta: `Seguir a ${SITE_DATA.tiktokHandle} en TikTok →`,
-    },
-    project: {
-      eyebrow: 'El proyecto',
-      titleStart: 'Sobre Percepción ',
-      titleAccent: 'Universal.',
-      copy: 'Percepción Universal nace como un espacio editorial independiente para investigar cómo construimos nuestra realidad. En una época saturada de respuestas rápidas, preferimos hacer mejores preguntas: unir el análisis lúcido, la observación cotidiana y la espiritualidad con los pies en la tierra en un solo lugar.',
-    },
     author: {
-      eyebrow: 'Sobre el autor',
-      titleStart: 'Erick ',
-      titleAccent: 'Navarrete.',
-      role: 'Autor de La clave de la vibración · Creador de Percepción Universal',
-      p1: 'Empecé Percepción Universal por una inquietud sencilla: demasiadas veces vivimos en automático, reaccionando a lo que sentimos sin detenernos a observar el filtro desde el que lo interpretamos.',
-      p2: 'Escribo para ordenar esas preguntas en voz alta —sin dogmas ni promesas vacías— y convertir ideas sobre consciencia, energía y espiritualidad práctica en textos claros que puedan acompañarte en lo cotidiano.',
+      eyebrow: 'Sobre el proyecto',
+      titleStart: 'Detrás de cada pregunta hay ',
+      titleAccent: 'una búsqueda.',
+      role: 'Soy Erick, creador de Percepción Universal',
+      p1Paragraphs: [
+        'Este proyecto nace de una inquietud que atraviesa muchas de mis preguntas: comprender cómo experimentamos la realidad, qué nos condiciona y qué podemos descubrir cuando aprendemos a observar.',
+        'Me interesa conectar ideas de la psicología, la filosofía, la ciencia y la espiritualidad, explorando sus puntos de encuentro sin dejar de cuestionar sus diferencias.',
+        'No busco transmitir una verdad absoluta ni ofrecer respuestas prefabricadas. Quiero compartir reflexiones, investigaciones y perspectivas que nos permitan mirar más allá de lo habitual. Percepción Universal es el espacio donde esa búsqueda toma forma.',
+      ],
+      p2: 'Escribo para ordenar esas preguntas en voz alta y convertir ideas sobre consciencia, energía y espiritualidad práctica en textos claros que puedan acompañarte en lo cotidiano.',
+      ctaAbout: 'Sobre Erick →',
       ctaAuthor: 'Perfil en Amazon →',
-      ctaSite: 'ericknavarrete.com →',
+      ctaTiktok: 'TikTok →',
       isotipoAlt: 'Isotipo oficial de Percepción Universal junto a la biografía de Erick Navarrete',
     },
     start: {
       eyebrow: 'Empieza hoy',
-      titleStart: 'Empieza por una ',
-      titleAccent: 'pregunta distinta.',
-      copyStart: 'Recorre el archivo de artículos para profundizar a tu ritmo, o llévate ',
-      copyBook: 'La clave de la vibración',
-      copyEnd: ' y da el primer paso hacia una forma más consciente de mirar tu vida.',
-      ctaPrimary: 'Ir al blog',
-      ctaSecondary: 'Adquirir el libro',
+      titleStart: 'Explora más ideas de ',
+      titleAccent: 'Percepción Universal',
+      copy: 'Algunas reflexiones nacen en un artículo. Otras comienzan con una pregunta, una conversación o una observación cotidiana. Comparto ideas, preguntas y pequeñas exploraciones en diferentes formatos. Si quieres acompañar esta búsqueda, también puedes encontrarme en redes.',
+      channels: [
+        {
+          id: 'tiktok',
+          eyebrow: 'Reflexiones y contenido audiovisual',
+          title: 'TikTok',
+          copy: 'Cápsulas breves sobre percepción, atención y preguntas cotidianas.',
+          cta: 'Abrir TikTok →',
+          href: SITE_DATA.links.tiktok,
+        },
+        {
+          id: 'instagram',
+          eyebrow: 'Ideas, imágenes y publicaciones',
+          title: 'Instagram',
+          copy: 'Notas visuales, fragmentos de ensayos y apuntes para pensar con calma.',
+          cta: 'Explora Instagram',
+          href: SITE_DATA.links.instagram,
+        },
+        {
+          id: 'youtube',
+          eyebrow: 'Conversaciones y exploraciones en profundidad',
+          title: 'Youtube',
+          copy: 'Desarrollos extensos sobre consciencia, mente y experiencia humana.',
+          cta: 'Explora Youtube',
+          href: SITE_DATA.links.youtube,
+        },
+      ],
     },
     community: {
-      eyebrow: 'Próximamente',
-      titleStart: 'Un espacio para ',
-      titleAccent: 'pensar juntos.',
-      copy: 'Estamos construyendo una comunidad para quienes no se conforman con consumir contenido en solitario. Muy pronto abriremos un lugar donde compartir lecturas, debatir ensayos sin el ruido de las redes y explorar estas ideas en conjunto.',
+      eyebrow: 'Comunidad',
+      titleStart: 'Si estás aquí, quizás también estés transitando el ',
+      titleAccent: 'camino del despertar.',
+      copy: 'A mí también me mueve esa búsqueda. Quiero compartir contigo las ideas, reflexiones y descubrimientos que vaya encontrando en el camino. Si te interesa explorar estas preguntas conmigo, déjame tu correo. Quizás tengamos mucho que compartir.',
       placeholder: 'tu@correo.com',
       emailAria: 'Correo electrónico',
-      cta: 'Unirme a la lista',
+      cta: 'Quiero unirme',
+      secondaryCta: 'O cuéntanos qué te interesa en la comunidad →',
       errorInvalid: 'Por favor, introduce un correo electrónico válido.',
       successPrefix: '¡Gracias!',
       successSuffix: 'ya está en la lista de espera de la comunidad.',
@@ -1207,15 +1406,8 @@ export const CONTENT: Record<Language, LocalizedContent> = {
     footer: {
       logoAria: 'Volver al inicio de Percepción Universal',
       tagline:
-        'Ensayos, libros y perspectivas sobre percepción, consciencia y espiritualidad práctica.',
+        'Reconocer nuestra percepción. Explorar nuestra consciencia. Asumir la responsabilidad de nuestra transformación.',
       exploreTitle: 'Explorar',
-      exploreHome: 'Inicio',
-      exploreBlog: 'Blog / Ensayos',
-      exploreConcepts: 'Conceptos base',
-      exploreBook: 'La clave de la vibración',
-      exploreAboutErick: 'Sobre Erick',
-      exploreEditorial: 'La Editorial',
-      exploreCommunity: 'Comunidad',
       connectTitle: 'Conectar',
       connectTiktok: 'TikTok',
       connectAmazon: 'Amazon Author',
@@ -1224,199 +1416,412 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       legalPrivacy: 'Política de Privacidad',
       legalNotice: 'Aviso Legal',
       legalSitemap: 'Sitemap',
-      rights: 'Todos los derechos reservados.',
+      bottomLinePrefix:
+        '© 12.026 Percepción Universal. Todos los derechos reservados · percepcionuniversal.com · ',
+      designedByLabel: 'Web diseñada por Erick',
       backToTop: 'Volver arriba',
       backToTopAria: 'Volver al inicio de la página',
-      designerPrefix: 'Website diseñada por',
-      designerName: 'Erick',
     },
     pages: {
-      aboutErick: {
-        metaTitle: 'Sobre Erick Navarrete — Autor y creador | Percepción Universal',
+      projectPage: {
+        metaTitle: 'El Proyecto — Sobre Percepción Universal | Manifiesto',
         metaDescription:
-          'Conoce la trayectoria de Erick Navarrete, autor de La clave de la vibración y creador del espacio editorial Percepción Universal.',
-        eyebrow: 'Sobre el autor',
-        titleStart: 'Erick ',
-        titleAccent: 'Navarrete.',
-        role: 'Autor de La clave de la vibración · Creador de Percepción Universal',
+          'Una exploración de cómo nos percibimos a nosotros mismos, cómo interpretamos el universo que nos rodea y cómo podemos vivir desde una mayor consciencia.',
+        breadcrumbLabel: 'El Proyecto',
+        eyebrow: 'El origen del proyecto',
+        titleStart: 'Percepción Universal. ',
+        titleAccent: 'Una forma de comprender la existencia.',
         subtitle:
-          'Escribo para hacer mejores preguntas sobre cómo percibimos, qué nos mueve en automático y cómo construir una relación más honesta con la realidad.',
-        portraitAlt:
-          'Isotipo de Percepción Universal — espacio reservado para el retrato de Erick Navarrete',
-        portraitNote: 'Espacio reservado para retrato editorial [Reemplazar con foto]',
-        trajectoryEyebrow: 'Mi trayectoria',
-        trajectoryTitle: 'Del observar en silencio a escribir en público',
-        trajectory: [
-          {
-            period: 'Origen',
-            heading: 'La pregunta que encendió el proyecto',
-            body: '[Añade aquí tu historia personal: el momento, ciudad o etapa vital en la que empezaste a cuestionar por qué dos personas interpretan la misma realidad de maneras distintas.]',
-          },
-          {
-            period: 'Exploración',
-            heading: 'De los apuntes privados a la escritura clara',
-            body: '[Cuenta aquí qué lecturas, experiencias o disciplinas marcaron tu forma de pensar y por qué decidiste bajar la filosofía, la consciencia y la energía al lenguaje cotidiano.]',
-          },
-          {
-            period: 'Presente',
-            heading: 'Libros, ensayos y cápsulas en video',
-            body: '[Resume tu etapa actual: el lanzamiento de La clave de la vibración en Amazon, el archivo editorial en percepcionuniversal.com y la comunidad en construcción.]',
-          },
+          'Una exploración de cómo nos percibimos a nosotros mismos, cómo interpretamos el universo que nos rodea y cómo podemos vivir desde una mayor consciencia.',
+        whatIsTitleStart: '¿Qué es ',
+        whatIsTitleAccent: 'Percepción Universal?',
+        whatIsParagraphs: [
+          'Percepción Universal nace de la inquietud por comprender nuestra propia existencia.',
+          'Habitamos una realidad que interpretamos constantemente a través de nuestros pensamientos, emociones, creencias y experiencias. Sin embargo, pocas veces nos detenemos a cuestionar desde dónde estamos observando todo aquello que nos sucede.',
+          '¿Qué podemos descubrir sobre nosotros mismos cuando empezamos a observar nuestra realidad desde otra perspectiva?',
+          'Esta pregunta es el punto de partida de Percepción Universal.',
+          'Un espacio donde la filosofía, la psicología y la espiritualidad se encuentran para explorar la naturaleza de nuestra experiencia.',
         ],
-        philosophyEyebrow: 'Filosofía de escritura',
-        philosophyTitle: 'Escribir para ordenar la mirada',
-        philosophyParagraphs: [
-          'No escribo para repetir frases motivacionales ni para ofrecer respuestas cerradas. Escribo porque poner en palabras una inquietud ayuda a distinguir lo que ocurrió de la historia que la mente añadió encima.',
-          'Cada ensayo en el blog busca ser una pausa breve frente al ruido: ideas sobre percepción, atención y espiritualidad práctica expresadas con serenidad, rigor y pies en la tierra.',
+        pathTitleStart: 'El despertar ',
+        pathTitleAccent: 'como camino',
+        pathParagraphs: [
+          'Entiendo el despertar como un proceso de reconocimiento, exploración y transformación.',
+          'Comienza cuando comprendemos que nuestra percepción no es necesariamente la realidad absoluta. Continúa cuando exploramos la naturaleza de nuestra consciencia, más allá de aquello que creemos ser. Y adquiere sentido cuando asumimos la responsabilidad de vivir desde esa comprensión.',
+          'No es un destino al que llegar. Es una manera de transitar la existencia.',
         ],
-        philosophyQuote:
-          'Una buena pregunta no calma la prisa: te devuelve el espacio para mirar de nuevo.',
-        ctaBlog: 'Leer los ensayos en el blog →',
-        tiktokEyebrow: 'En video · @percepcionuniversal',
-        tiktokTitleStart: 'Las ideas nacen frente a la ',
-        tiktokTitleAccent: 'cámara.',
-        tiktokCopy:
-          'Antes de convertirse en un ensayo extenso, muchas reflexiones aparecen como cápsulas directas en TikTok. Ahí comparto preguntas breves sobre percepción, atención y consciencia diaria para interrumpir el scroll con algo que sí valga la pena pensar.',
-        tiktokCta: `Seguir a ${SITE_DATA.tiktokHandle} en TikTok →`,
-        linkEditorial: 'Conocer La Editorial →',
-        linkBook: 'Ver La clave de la vibración →',
-        linkCommunity: 'Unirme a la comunidad →',
-      },
-      editorial: {
-        metaTitle: 'La Editorial — Percepción Universal | Manifiesto y pilares',
-        metaDescription:
-          'Descubre el manifiesto de origen de Percepción Universal y los tres pilares editoriales: Percepción, Consciencia y Espiritualidad práctica.',
-        eyebrow: 'La Editorial / Proyecto',
-        titleStart: 'Sobre Percepción ',
-        titleAccent: 'Universal.',
-        subtitle:
-          'Un espacio editorial independiente dedicado a investigar cómo construimos nuestra realidad — sin ruido, sin dogmas y sin fórmulas rápidas.',
-        manifestoEyebrow: 'Manifiesto de origen',
-        manifestoTitle: 'Por qué existe este espacio',
-        manifestoParagraphs: [
-          'Vivimos en una época saturada de respuestas instantáneas, opiniones polarizadas y consejos de treinta segundos. En medio de ese volumen, la capacidad de detenerse a observar qué estamos pensando y por qué reaccionamos como reaccionamos se vuelve escasa.',
-          'Percepción Universal nació para ir a contracorriente con calma: reunir ensayos, libros y piezas audiovisuales que unan lucidez analítica, observación cotidiana y una espiritualidad con los pies en la tierra.',
-          'No buscamos convencerte de una doctrina ni prometer atajos. Buscamos ofrecer lenguaje limpio, preguntas honestas y lecturas que sigan trabajando en silencio mucho después de cerrar la pestaña.',
-        ],
-        manifestoQuote:
-          'No vemos la realidad tal como es; la vemos tal como la interpretamos.',
-        pillarsEyebrow: 'Arquitectura editorial',
-        pillarsTitle: 'Los tres pilares que sostienen la obra',
-        pillars: [
+        foundationsTitleStart: 'Los fundamentos de ',
+        foundationsTitleAccent: 'Percepción Universal',
+        foundations: [
           {
             num: '01',
-            title: 'Percepción',
-            lead: 'El filtro invisible con el que traducimos el mundo.',
-            body: 'Exploramos cómo la memoria, el estado emocional, los sesgos y las expectativas transforman un hecho neutro en experiencias opuestas. Comprender el mecanismo perceptual permite dejar de confundir interpretación con verdad absoluta.',
+            routeSlug: 'percepcion',
+            title: '01 / Percepción',
+            body: 'Reconocer desde dónde observamos el mundo y a nosotros mismos.',
           },
           {
             num: '02',
-            title: 'Consciencia',
-            lead: 'Habitar lo que piensas, sientes y haces mientras ocurre.',
-            body: 'La consciencia no es un estado místico reservado a pocos, sino la práctica concreta de recuperar la autoría de tu atención. Implica notar el piloto automático a tiempo y elegir desde dónde respondes en la era del ruido digital.',
+            routeSlug: 'consciencia',
+            title: '02 / Consciencia',
+            body: 'Explorar aquello que somos más allá de nuestros pensamientos, nuestra historia y nuestra identidad.',
           },
           {
             num: '03',
-            title: 'Espiritualidad práctica',
-            lead: 'Ideas profundas aterrizadas en lo cotidiano.',
-            body: 'Traducimos conceptos como coherencia, vibración y presencia a decisiones reales: cómo te hablas en privado, cómo sostienes tus vínculos y qué sentido construyes frente a la incertidumbre, lejos del cliché y de los dogmas.',
+            routeSlug: 'responsabilidad',
+            title: '03 / Responsabilidad',
+            body: 'Hacernos cargo de lo que comprendemos y convertirlo en una experiencia vivida.',
           },
         ],
-        nextStepsEyebrow: 'Continúa explorando',
-        nextStepsTitle: 'Otras puertas dentro de la editorial',
-        linkAuthorTitle: 'Sobre Erick Navarrete',
-        linkAuthorDesc: 'La historia detrás del proyecto, la filosofía de escritura y el trabajo en video.',
-        linkBookTitle: 'La clave de la vibración',
-        linkBookDesc: 'Conciencia, energía y creación consciente de la realidad — la primera obra publicada.',
-        linkCommunityTitle: 'Comunidad',
-        linkCommunityDesc: 'Ayúdanos a dar forma al futuro espacio de lectura, debate y encuentros en directo.',
+        sharedTitleStart: 'Una búsqueda ',
+        sharedTitleAccent: 'compartida',
+        sharedParagraphs: [
+          'Percepción Universal no pretende establecer una verdad absoluta ni definir cómo debe ser el camino espiritual de cada persona.',
+          'Es la expresión de mi propia búsqueda, de las preguntas que me acompañan y de las comprensiones que voy integrando a lo largo de mi existencia.',
+          'Si algo de lo que encuentras aquí resuena contigo, quizás tengamos algunas preguntas en común.',
+        ],
+        ctaPrimary: 'Explorar el camino del despertar',
+        ctaSecondary: 'Conocer al creador',
+      },
+      aboutErick: {
+        metaTitle: 'Sobre Erick — Autor y creador | Percepción Universal',
+        metaDescription:
+          'Soy Erick. También estoy aprendiendo a despertar. Autor y creador de Percepción Universal.',
+        breadcrumbLabel: 'Sobre Erick',
+        eyebrow: 'Detrás de Percepción Universal',
+        titleStart: 'Soy Erick. También estoy ',
+        titleAccent: 'aprendiendo a despertar.',
+        subtitle: 'Autor y creador de Percepción Universal.',
+        intro:
+          'Me mueve la curiosidad por comprender quiénes somos, qué significa estar vivos y qué podemos descubrir cuando comenzamos a observar nuestra existencia desde la consciencia.',
+        portraitAlt:
+          'Isotipo de Percepción Universal — retrato editorial de Erick Navarrete',
+        sections: [
+          {
+            headingStart: 'Una búsqueda ',
+            headingAccent: 'personal',
+            paragraphs: [
+              'Percepción Universal es la expresión de mi propia exploración interior.',
+              'Me interesa comprender la relación entre nuestra consciencia y la realidad que experimentamos, cuestionar las creencias que condicionan nuestra percepción y descubrir qué existe más allá de la identidad que hemos construido.',
+              'Entiendo la existencia como una oportunidad de aprendizaje. Cada experiencia, cada vínculo y cada pregunta puede convertirse en una posibilidad de conocernos un poco más.',
+            ],
+          },
+          {
+            headingStart: 'El universo como espacio ',
+            headingAccent: 'de aprendizaje',
+            paragraphs: [
+              'Me gusta contemplar el universo como una escuela para la consciencia.',
+              'Desde esta perspectiva, la vida no es únicamente una sucesión de acontecimientos externos. También es una oportunidad para observar lo que esos acontecimientos despiertan en nosotros, reconocer nuestros patrones y comprender nuestra relación con todo aquello que nos rodea.',
+              'Esta es una de las perspectivas que atraviesa mi manera de escribir, reflexionar y experimentar la espiritualidad.',
+            ],
+          },
+          {
+            headingStart: 'Compartir lo que ',
+            headingAccent: 'voy comprendiendo',
+            paragraphs: [
+              'Escribo porque poner en palabras lo que experimento me permite observarlo desde otra perspectiva.',
+              'A través de mis libros, ensayos y vídeos comparto las ideas que me acompañan, las preguntas que todavía no puedo responder y las comprensiones que intento llevar a mi vida cotidiana.',
+              'No comparto desde un lugar de llegada, sino desde un lugar de búsqueda.',
+              'Percepción Universal es la casa de todo ese proceso.',
+            ],
+          },
+        ],
+        closingHeadingStart: 'Quizás estemos transitando ',
+        closingHeadingAccent: 'preguntas similares',
+        closingCopy:
+          'Si algo de lo que comparto encuentra un lugar dentro de ti, te invito a seguir explorando conmigo.',
+        ctaPrimary: 'Encontrarme en TikTok',
+        ctaSecondary: 'Explorar mis publicaciones',
+        signatureName: 'Erick',
+        signatureRole: 'Creador de Percepción Universal.',
+      },
+      dimensions: {
+        percepcion: {
+          slug: 'percepcion',
+          metaTitle: 'Percepción — 01 / El camino del despertar | Percepción Universal',
+          metaDescription:
+            'La manera en que percibimos el mundo también nos revela algo sobre nosotros mismos.',
+          breadcrumbLabel: 'Percepción',
+          eyebrow: '01 / El camino del despertar',
+          titleStart: 'Descubrir desde dónde ',
+          titleAccent: 'estoy observando.',
+          subtitle:
+            'La manera en que percibimos el mundo también nos revela algo sobre nosotros mismos.',
+          blocks: [
+            {
+              headingStart: 'La percepción ',
+              headingAccent: 'como espejo',
+              body: 'Cada persona experimenta la realidad desde un lugar diferente. Nuestra historia, nuestras creencias, nuestros pensamientos y nuestro estado interior intervienen en la manera en que interpretamos aquello que nos rodea. Lo que observamos no solo nos habla del mundo exterior. También puede mostrarnos aquello que habita en nuestro interior. Comprender esta relación es el primer paso del camino.',
+            },
+            {
+              headingStart: 'Cuestionar aquello ',
+              headingAccent: 'que creemos ver',
+              body: '¿Cuánto de lo que percibes pertenece a lo que está sucediendo y cuánto a la interpretación que construyes sobre ello? Reconocer nuestros filtros nos permite dejar de confundir nuestra perspectiva con una verdad absoluta y comenzar a observar con mayor apertura. No se trata de negar la realidad, sino de comprender nuestra participación en la experiencia que tenemos de ella.',
+            },
+            {
+              headingStart: 'Observar para ',
+              headingAccent: 'conocernos',
+              body: 'Aquello que nos incomoda, aquello que admiramos, aquello que rechazamos y aquello que buscamos constantemente puede convertirse en una oportunidad de exploración interior. La percepción se transforma así en una herramienta de autoconocimiento.',
+            },
+          ],
+          exploreHeadingStart: 'Explora tu ',
+          exploreHeadingAccent: 'percepción',
+          exploreCopy:
+            'Ensayos, reflexiones y experiencias para comprender cómo interpretamos el mundo y a nosotros mismos.',
+          topicsLabel: 'Temas:',
+          topics:
+            'Autopercepción, realidad, creencias, psicología, proyección, ego y sesgos cognitivos.',
+          exploreCta: 'Explorar publicaciones sobre percepción',
+          nextHeading: 'Siguiente dimensión / Consciencia',
+          nextCopy:
+            'Si puedo observar mi propia percepción, ¿quién es aquel que está observando?',
+          nextCta: 'Continuar hacia la consciencia',
+          nextRoute: 'consciencia',
+        },
+        consciencia: {
+          slug: 'consciencia',
+          metaTitle: 'Consciencia — 02 / El camino del despertar | Percepción Universal',
+          metaDescription:
+            'Más allá de nuestros pensamientos, emociones, recuerdos e identidades, permanece la pregunta sobre quién está experimentando todo aquello que somos capaces de observar.',
+          breadcrumbLabel: 'Consciencia',
+          eyebrow: '02 / El camino del despertar',
+          titleStart: 'Explorar quién está ',
+          titleAccent: 'observando todo.',
+          subtitle:
+            'Más allá de nuestros pensamientos, emociones, recuerdos e identidades, permanece la pregunta sobre quién está experimentando todo aquello que somos capaces de observar.',
+          blocks: [
+            {
+              headingStart: '¿Quién soy más allá ',
+              headingAccent: 'de lo que creo ser?',
+              body: 'A lo largo de nuestra existencia construimos una identidad. Nos definimos a través de nuestro nombre, nuestra historia, nuestros vínculos, nuestros logros y las experiencias que hemos atravesado. Pero ¿somos únicamente aquello con lo que nos identificamos? Si podemos observar nuestros pensamientos, reconocer nuestras emociones y cuestionar nuestra propia identidad, quizás exista una dimensión de nuestra experiencia que merece ser explorada.',
+            },
+            {
+              headingStart: 'Más allá ',
+              headingAccent: 'del ego',
+              body: 'Explorar la consciencia no implica rechazar nuestra identidad, sino cuestionar la identificación absoluta con ella. El ego forma parte de nuestra experiencia humana. Sin embargo, cuando dejamos de interpretar toda nuestra existencia exclusivamente desde él, se abre la posibilidad de experimentar una relación diferente con nosotros mismos y con el universo.',
+            },
+            {
+              headingStart: 'La naturaleza ',
+              headingAccent: 'de la consciencia',
+              body: '¿Qué es la consciencia? ¿Cuál es su relación con el tiempo, el espacio y la materia? ¿Es una expresión de nuestra existencia individual o forma parte de algo que nos trasciende? Estas preguntas atraviesan la filosofía, la ciencia y las tradiciones espirituales. Explorarlas es también una manera de reconocer los límites de aquello que creemos conocer.',
+            },
+          ],
+          exploreHeadingStart: 'Explora tu ',
+          exploreHeadingAccent: 'consciencia',
+          exploreCopy:
+            'Reflexiones sobre la naturaleza del ser, la presencia y el misterio de experimentar la existencia.',
+          topicsLabel: 'Temas:',
+          topics:
+            'Observador, presencia, ego, identidad, tiempo, universo y naturaleza de la consciencia.',
+          exploreCta: 'Explorar publicaciones sobre consciencia',
+          nextHeading: 'Siguiente dimensión / Responsabilidad',
+          nextCopy:
+            '¿Qué sentido tiene comprender nuestra consciencia si esa comprensión no transforma nuestra manera de vivir?',
+          nextCta: 'Continuar hacia la responsabilidad',
+          nextRoute: 'responsabilidad',
+        },
+        responsabilidad: {
+          slug: 'responsabilidad',
+          metaTitle: 'Responsabilidad — 03 / El camino del despertar | Percepción Universal',
+          metaDescription:
+            'La comprensión espiritual adquiere sentido cuando comienza a transformar nuestra manera de experimentar la existencia.',
+          breadcrumbLabel: 'Responsabilidad',
+          eyebrow: '03 / El camino del despertar',
+          titleStart: 'Hacernos cargo de lo que ',
+          titleAccent: 'comprendemos.',
+          subtitle:
+            'La comprensión espiritual adquiere sentido cuando comienza a transformar nuestra manera de experimentar la existencia.',
+          blocks: [
+            {
+              headingStart: 'Comprender no es lo mismo ',
+              headingAccent: 'que integrar',
+              body: 'Podemos hablar del desapego mientras seguimos aferrándonos a aquello que tememos perder. Podemos comprender el ego mientras continuamos actuando desde la necesidad de reconocimiento. Podemos conocer el significado de la presencia mientras nuestra mente permanece constantemente en el pasado o en el futuro. El conocimiento espiritual no implica necesariamente una transformación de nuestra consciencia. Para ello necesitamos apropiarnos de lo que comprendemos.',
+            },
+            {
+              headingStart: 'La responsabilidad ',
+              headingAccent: 'de despertar',
+              body: 'Reconocer nuestros patrones, observar nuestras reacciones y comprender nuestras identificaciones nos permite asumir una responsabilidad sobre nuestra manera de vivir. No significa que podamos controlar todo lo que sucede ni que seamos culpables de cada experiencia que atravesamos. Significa reconocer nuestra capacidad de participar conscientemente en la manera en que respondemos, aprendemos y nos relacionamos con aquello que nos sucede.',
+            },
+            {
+              headingStart: 'La espiritualidad como ',
+              headingAccent: 'experiencia vivida',
+              body: 'La vida cotidiana es el espacio donde podemos integrar aquello que comprendemos. En nuestros vínculos, nuestras decisiones, nuestros conflictos y nuestra relación con nosotros mismos encontramos oportunidades para practicar la consciencia. El verdadero desafío no es hablar de aquello que hemos comprendido, sino aprender a vivir desde esa comprensión.',
+            },
+          ],
+          exploreHeadingStart: 'Explora la ',
+          exploreHeadingAccent: 'responsabilidad',
+          exploreCopy:
+            'Reflexiones, ejercicios y prácticas para integrar la consciencia en nuestra experiencia cotidiana.',
+          topicsLabel: 'Temas:',
+          topics:
+            'Coherencia, integración, desapego, vínculos, presencia, responsabilidad personal y transformación.',
+          exploreCta: 'Explorar publicaciones sobre responsabilidad',
+          nextHeading: 'El camino continúa',
+          nextCopy:
+            'Cada experiencia nos ofrece una nueva oportunidad para observar, comprender e integrar. El despertar no termina. Se practica.',
+          nextCta: 'Volver al camino del despertar',
+          nextRoute: 'home',
+          nextAnchor: 'camino',
+        },
+      },
+      worksIndex: {
+        metaTitle: 'Obras de Erick — Libros y publicaciones | Percepción Universal',
+        metaDescription:
+          'Hay preguntas que necesitan tiempo, silencio y espacio para ser exploradas. Descubre los libros de Percepción Universal.',
+        breadcrumbLabel: 'Obras',
+        eyebrow: 'Obras de Erick',
+        titleStart: 'La búsqueda también toma forma ',
+        titleAccent: 'en palabras.',
+        subtitle:
+          'Hay preguntas que necesitan tiempo, silencio y espacio para ser exploradas. Mis libros reúnen reflexiones y comprensiones que forman parte de mi propio camino, con la intención de compartir nuevas perspectivas sobre nuestra consciencia y nuestra relación con la existencia.',
+        publishedHeadingStart: 'Obras ',
+        publishedHeadingAccent: 'publicadas',
+        publishedLead:
+          'Explora los libros que forman parte del universo editorial de Percepción Universal.',
+        bookTitle: 'La clave de la vibración',
+        bookSubtitle: 'Conciencia, energía y creación consciente de la realidad.',
+        ctaDiscover: 'Descubrir el libro',
+        ctaBuyAmazon: 'Adquirir en Amazon',
+        closingNote:
+          'Cada obra representa un momento de mi búsqueda. Una forma de observar, comprender y poner en palabras aquello que voy descubriendo.',
+        additionalBooks: [
+          {
+            id: 'ego',
+            eyebrow: 'Guía espiritual · Ebook',
+            titleStart: 'Tu ego ',
+            titleAccent: '¿te está arruinando la vida?',
+            subtitle:
+              'La guía definitiva para liberarte de tu mente y vivir desde la consciencia y la libertad',
+            coverImage: '/assets/aistudio/image_39a9d109.png',
+            coverAlt:
+              'Portada del libro Tu ego ¿te está arruinando la vida? de Erick Navarrete',
+            coverAria:
+              'Ver Tu ego ¿te está arruinando la vida? en Amazon',
+            amazonUrl:
+              'https://www.amazon.com.br/dp/B0F3685PWR?lv=shuf&channelId=425&plpRedirect=mhFallback',
+            lead: '¿Y si el mayor obstáculo en tu vida… fueras vos mismo?',
+            introParagraphs: [
+              '¿Sentís que algo te frena, pero no sabés qué? ¿Repetís los mismos errores en el amor, en tus vínculos o en tus pensamientos… y nada cambia?',
+              'Tal vez no es el mundo. Tal vez es tu ego.',
+              '¿El ego te está arruinando la vida? es una guía espiritual íntima y transformadora para quienes están listos para mirar hacia adentro. Con un estilo cercano y reflexivo, este ebook te invita a descubrir cómo actúa el ego sin que lo notes:',
+            ],
+            bullets: [
+              'En tus relaciones',
+              'En tu necesidad de aprobación',
+              'En tus miedos y expectativas',
+              'En el juicio constante hacia vos y los demás',
+            ],
+            bridgeParagraphs: [
+              'Este no es un libro técnico. Es una conversación honesta, una pausa consciente, un espejo amoroso. Te acompaña a soltar el control, volver al presente y reconectar con tu verdadero ser.',
+            ],
+            idealTitle: 'Ideal para quienes buscan:',
+            idealItems: [
+              'Sanar vínculos desde el amor propio',
+              'Comprender el ego sin teorías complejas',
+              'Iniciar un camino espiritual sin dogmas',
+            ],
+            closingParagraphs: [
+              'Si sentís que es momento de transformar tu vida desde adentro… este libro es para vos.',
+            ],
+          },
+          {
+            id: 'permanece',
+            eyebrow: 'Novela poética · Ebook',
+            titleStart: 'Todo lo que ',
+            titleAccent: 'permanece',
+            coverImage: '/assets/aistudio/image_8ca8588b.png',
+            coverAlt:
+              'Portada del libro Todo lo que permanece de Erick Navarrete',
+            coverAria: 'Ver Todo lo que permanece en Amazon',
+            amazonUrl:
+              'https://www.amazon.com.br/Todo-lo-que-permance-Spanish-ebook/dp/B0F9R55FLZ?ref_=ast_author_dp&th=1&psc=1',
+            lead: '¿Y si la muerte no fuera un final, sino un inicio invisible?',
+            introParagraphs: [
+              'Elías tiene 29 años y una vida aparentemente normal. Pero un día el tiempo se detiene, su mundo se deforma. Una sombra lo sigue. Y todo lo conocido empieza a desvanecerse.',
+              'Todo lo que permanece es una novela poética e introspectiva sobre la muerte, la identidad y el despertar espiritual. A través de la escritura, Elías comienza un viaje hacia lo invisible: un tránsito entre lo que fue y lo que aún puede ser.',
+              'Si te gustan las historias sobre realidades alteradas, procesos de transformación interna, pérdidas que despiertan y preguntas que incomodan, este libro es para vos.',
+            ],
+            closingParagraphs: [
+              'Una historia sobre lo que se va… y sobre aquello que, en el fondo, nunca deja de estar.',
+              'Ideal para lectores de El Principito, Siddhartha o El libro tibetano de la vida y la muerte.',
+            ],
+          },
+        ],
       },
       bookLanding: {
         metaTitle:
-          'La clave de la vibración — Libro de Erick Navarrete | Percepción Universal',
+          'La clave de la vibración — Una obra de Erick Navarrete | Percepción Universal',
         metaDescription:
-          'Descubre La clave de la vibración: conciencia, energía y creación consciente de la realidad. Sinopsis, temas clave y enlace directo a Amazon.',
-        eyebrow: 'Libro · Edición publicada',
+          'Conciencia, energía y creación consciente de la realidad. Una exploración de la relación entre nuestro estado interior y la realidad que experimentamos.',
+        breadcrumbWorks: 'Obras',
+        eyebrow: 'Una obra de Erick Navarrete',
         titleStart: 'La clave de la ',
         titleAccent: 'vibración',
-        subtitle: 'Conciencia, energía y creación consciente de la realidad',
-        lead: '¿Alguna vez te preguntaste qué significa realmente que “todo vibre”? Lejos de fórmulas mágicas, este libro aterriza la vibración en lo cotidiano: en tus pensamientos repetidos, tus emociones diarias y las decisiones que tomas en automático.',
-        ctaBuy: 'Comprar en Amazon →',
-        ctaAuthor: 'Ver perfil de autor',
-        synopsisEyebrow: 'Sinopsis y tesis central',
-        synopsisTitle: 'La vibración más allá del discurso espiritual',
-        synopsisParagraphs: [
-          'Se habla de vibración, energía y universo todo el tiempo. Pero casi nunca se explica qué implica eso en la vida real: qué relación guarda con los patrones que repites, con la forma en que reaccionas bajo presión o con los resultados que vuelves a vivir una y otra vez.',
-          'Si todo es energía en movimiento, entonces tu estado interno influye directamente en cómo percibes, interpretas y construyes tu realidad. No se trata de forzar un optimismo artificial ni de “vibrar alto” todo el tiempo, sino de comprender tu estado interno con honestidad.',
-          'Esta obra propone observación, comprensión y coherencia entre lo que piensas, sientes y haces como base responsable para transformar tu experiencia desde adentro.',
+        titlePlain: 'La clave de la vibración',
+        subtitle: 'Conciencia, energía y creación consciente de la realidad.',
+        intro:
+          'Una exploración de la relación entre nuestro estado interior y la realidad que experimentamos.',
+        ctaBuy: 'Adquirir en Amazon',
+        beyondTitleStart: 'Más allá del concepto ',
+        beyondTitleAccent: 'de vibración',
+        beyondParagraphs: [
+          '¿Qué significa realmente hablar de energía y vibración? ¿Cómo se relacionan estos conceptos con nuestros pensamientos, emociones y experiencias cotidianas?',
+          'La clave de la vibración propone una mirada espiritual sobre nuestra relación con la realidad, invitándonos a observar nuestros estados internos y reconocer cómo participan en nuestra manera de experimentar la existencia.',
+          'No se trata de perseguir permanentemente estados positivos, sino de comprendernos con mayor honestidad. y desarrollar una relación más consciente con aquello que sentimos, pensamos y hacemos.',
         ],
-        synopsisQuote:
-          'No ofrece fórmulas rápidas ni soluciones mágicas. Propone comprensión, observación y consciencia.',
-        forWhoEyebrow: 'Para quién es este libro',
-        forWhoTitle: 'Una lectura pensada para quienes prefieren claridad',
-        forWhoItems: [
-          'Para quienes sienten que repiten los mismos estados internos y quieren comprender el porqué.',
-          'Para quienes desean entender cómo funciona su energía más allá del cliché espiritual.',
-          'Para quienes buscan una forma más consciente y serena de habitar su vida cotidiana.',
-          'Para lectores que valoran el pensamiento honesto frente a las promesas instantáneas.',
-        ],
-        insideEyebrow: 'Qué encontrarás en sus páginas',
-        insideTitle: 'Seis ejes temáticos esenciales',
+        insideTitleStart: 'Qué encontrarás ',
+        insideTitleAccent: 'en estas páginas',
         insideItems: [
           {
             num: '01',
-            title: 'Vibración en la vida diaria',
-            desc: 'Qué significa realmente la vibración y la frecuencia vibratoria aplicadas a tu experiencia concreta.',
+            title: 'Vibración y energía',
+            desc: 'Una exploración de estos conceptos desde la perspectiva espiritual.',
           },
           {
             num: '02',
-            title: 'Consciencia y universo',
-            desc: 'Cómo el grado de atención y consciencia moldea la forma en que experimentas lo que te rodea.',
+            title: 'Consciencia y realidad',
+            desc: 'La relación entre nuestro estado interior y nuestra manera de experimentar el mundo.',
           },
           {
             num: '03',
-            title: 'Pensamientos, emociones y resultados',
-            desc: 'La relación práctica entre tus estados internos sostenidos, tus decisiones y tus hábitos.',
+            title: 'Pensamientos y emociones',
+            desc: 'Reconocer los patrones internos que acompañan nuestra experiencia.',
           },
           {
             num: '04',
-            title: 'Más allá de “vibrar alto”',
-            desc: 'Por qué reprimir el malestar no transforma nada y cómo escuchar tu estado interno sin juicio.',
+            title: 'Coherencia',
+            desc: 'Integrar aquello que pensamos, sentimos y hacemos.',
           },
           {
             num: '05',
-            title: 'Coherencia interna',
-            desc: 'Cómo alinear progresivamente lo que piensas, lo que sientes y las acciones que eliges cada día.',
-          },
-          {
-            num: '06',
-            title: 'Transformación responsable',
-            desc: 'Una mirada lúcida y realista para asumir tu papel en la construcción de tu propia experiencia.',
+            title: 'Transformación consciente',
+            desc: 'Asumir un papel activo en nuestra propia evolución.',
           },
         ],
-        closingTitle: 'Empieza la lectura hoy',
+        closingTitleStart: 'Una invitación a mirar ',
+        closingTitleAccent: 'hacia dentro',
         closingCopy:
-          'Si alguna vez te preguntaste cómo influye tu estado interno en la realidad que vives, este libro puede ayudarte a verlo con mucha mayor claridad.',
-        closingCta: 'Adquirir en Amazon →',
+          'Quizás comprender nuestra relación con la realidad comience por observar la relación que mantenemos con nosotros mismos.',
+        closingCta: 'Comenzar la lectura en Amazon',
       },
       communityPage: {
-        metaTitle: 'Comunidad — Percepción Universal | Da forma al próximo espacio',
+        metaTitle: 'Comunidad — Un espacio de encuentro | Percepción Universal',
         metaDescription:
-          'Únete a la lista de espera de la comunidad de Percepción Universal y comparte qué formato y temas te gustaría explorar juntos.',
-        eyebrow: 'Comunidad en construcción',
-        titleStart: 'Pensar juntos, sin ',
-        titleAccent: 'ruido.',
-        lead: 'Antes de abrir las puertas queremos escuchar a quienes darán sentido a este espacio. Responde 4 pasos breves para ayudarnos a diseñarlo contigo y recibir acceso prioritario.',
+          'Quizás tengamos mucho que compartir. Un espacio de encuentro para otras consciencias que están explorando su existencia.',
+        eyebrow: 'Un espacio de encuentro',
+        titleStart: 'Quizás tengamos mucho ',
+        titleAccent: 'que compartir.',
+        copy: 'Si estás aquí, quizás también estés transitando el camino del despertar. Percepción Universal nació como una búsqueda personal, pero me gustaría que también pudiera convertirse en un espacio de encuentro para otras consciencias que están explorando su existencia. Todavía no sé exactamente qué forma tendrá ese espacio. Y me gustaría descubrirlo contigo.',
+        surveyEyebrow: 'Participar',
+        surveyTitleStart: 'Encuesta de ',
+        surveyTitleAccent: 'comunidad',
         stepLabel: 'Paso',
         ofLabel: 'de',
         prev: '← Anterior',
         next: 'Siguiente →',
-        submit: 'Enviar y unirme →',
+        submit: 'Enviar solicitud →',
         submitting: 'Enviando...',
         step1: {
-          eyebrow: 'Intereses',
           title: '¿Qué es lo que más te interesa hacer en la comunidad?',
-          hint: 'Puedes elegir una o varias opciones.',
+          hint: 'Puedes seleccionar varias opciones.',
           options: [
             'Clubes de lectura / debatir ensayos',
             'Preguntas y respuestas en directo',
@@ -1424,31 +1829,28 @@ export const CONTENT: Record<Language, LocalizedContent> = {
             'Recibir borradores y textos inéditos',
             'Acceso a talleres o dinámicas',
           ],
-          errorRequired: 'Selecciona al menos una opción para continuar.',
+          errorEmpty: 'Selecciona al menos una opción para continuar.',
         },
         step2: {
-          eyebrow: 'Formato',
           title: '¿A través de qué formato prefieres participar?',
-          hint: 'Elige la opción que mejor encaje con tu ritmo.',
+          hint: 'Elige una opción.',
           options: [
             'Grupo de lectura escrito / foro',
             'Directos o videollamadas',
             'Correo / newsletter',
             'Me es indiferente',
           ],
-          errorRequired: 'Elige un formato preferido para continuar.',
+          errorEmpty: 'Selecciona un formato de participación para avanzar.',
         },
         step3: {
-          eyebrow: 'Tu mirada',
           title: '¿Hay algún tema o pregunta que te gustaría que trabajemos juntos?',
-          hint: 'Este paso es completamente opcional.',
-          placeholder:
-            'Escribe aquí una inquietud, libro, ensayo o pregunta sobre percepción, consciencia o espiritualidad práctica...',
+          hint: 'Comparte cualquier inquietud sobre percepción, consciencia o la vida cotidiana.',
+          placeholder: 'Ej. Cómo sostener la presencia cuando hay presión laboral o incertidumbre...',
           optionalTag: 'Opcional',
         },
         step4: {
-          eyebrow: 'Contacto',
-          title: '¿Dónde te avisamos cuando abramos?',
+          title: 'Tus datos para mantenerte al tanto',
+          hint: 'Sin spam ni mensajes automáticos vacíos: solo te avisaremos al abrir el espacio.',
           nameLabel: 'Nombre',
           namePlaceholder: 'Tu nombre',
           emailLabel: 'Correo electrónico',
@@ -1460,18 +1862,48 @@ export const CONTENT: Record<Language, LocalizedContent> = {
           errorName: 'Por favor, indica tu nombre.',
           errorEmail: 'Por favor, introduce un correo electrónico válido.',
           errorConsent:
-            'Debes aceptar la Política de Privacidad para poder enviar tu solicitud.',
+            'Debes aceptar la Política de Privacidad y dar tu consentimiento para continuar.',
         },
         success: {
-          eyebrow: 'Solicitud recibida',
-          title: 'Gracias por formar parte desde el principio.',
+          eyebrow: 'Registro completado',
+          titleStart: 'Gracias por sumar ',
+          titleAccent: 'tu mirada.',
           message:
-            'Hemos guardado tus respuestas y tu correo. Te avisaremos personalmente antes de abrir la comunidad de Percepción Universal.',
+            'Hemos recibido tus respuestas para dar forma a la comunidad de Percepción Universal. Cuando abramos este espacio, te escribiremos.',
           backHome: 'Volver al inicio',
           goBlog: 'Explorar el blog →',
         },
         errorSubmit:
           'No se pudo enviar el formulario en este momento. Comprueba tu conexión o inténtalo de nuevo en unos instantes.',
+      },
+      experimentsPage: {
+        metaTitle: 'Experimentos y prácticas — Del conocimiento a la experiencia | Percepción Universal',
+        metaDescription:
+          'Este espacio reúne experiencias, ejercicios y prácticas que invitan a observarnos, cuestionar nuestras interpretaciones e integrar nuevas comprensiones.',
+        breadcrumbLabel: 'Experimentos',
+        eyebrow: 'Del conocimiento a la experiencia',
+        titleStart: 'Hay cosas que solo podemos comprender al ',
+        titleAccent: 'experimentarlas.',
+        copy: 'La exploración de nuestra percepción y nuestra consciencia no termina en la lectura. Este espacio reúne experiencias, ejercicios y prácticas que invitan a observarnos, cuestionar nuestras interpretaciones e integrar nuevas comprensiones en nuestra vida cotidiana.',
+        cards: [
+          {
+            num: '01',
+            title: 'Experimentar la percepción',
+            desc: 'Descubre cómo tu mente interpreta la información que recibe.',
+          },
+          {
+            num: '02',
+            title: 'Explorar la consciencia',
+            desc: 'Dedica un momento a observar aquello que sucede dentro de ti.',
+          },
+          {
+            num: '03',
+            title: 'Practicar la responsabilidad',
+            desc: 'Lleva lo que comprendes a tus decisiones, tus vínculos y tu manera de vivir.',
+          },
+        ],
+        ctaStart: 'Comenzar una experiencia',
+        activeBadge: 'Experiencia en curso',
       },
     },
     posts: ES_POSTS,
@@ -1629,11 +2061,16 @@ export const CONTENT: Record<Language, LocalizedContent> = {
             paragraphs: ['Estructura completa de navegación de Percepción Universal:'],
             list: [
               'Inicio — Portada editorial (/)',
-              'Blog — Archivo de ensayos con destacado (/blog/)',
-              'Sobre Erick Navarrete — Trayectoria y filosofía (/sobre-erick/)',
-              'La Editorial — Manifiesto y tres pilares (/sobre-percepcion/)',
-              'La clave de la vibración — Página dedicada del libro (/libros/la-clave-de-la-vibracion/)',
-              'Comunidad — Formulario multi-paso (/comunidad/)',
+              'El Proyecto — Origen y fundamentos (/el-proyecto/)',
+              'Sobre Erick — Detrás de Percepción Universal (/sobre-erick/)',
+              'Percepción — 01 / El camino del despertar (/percepcion/)',
+              'Consciencia — 02 / El camino del despertar (/consciencia/)',
+              'Responsabilidad — 03 / El camino del despertar (/responsabilidad/)',
+              'Blog — Biblioteca de Percepción Universal (/blog/)',
+              'Obras — Libros y publicaciones (/obras/)',
+              'La clave de la vibración — Obra individual (/obras/la-clave-de-la-vibracion/)',
+              'Comunidad — Un espacio de encuentro (/comunidad/)',
+              'Experimentos y prácticas (/experimentos/)',
               'Política de Privacidad (/politica-de-privacidad/)',
               'Aviso Legal (/aviso-legal/)',
             ],
@@ -1657,6 +2094,7 @@ export const CONTENT: Record<Language, LocalizedContent> = {
   },
   en: {
     meta: {
+      homeMetaTitle: 'Percepción Universal — Perception, consciousness and responsibility',
       brandLabel: 'Percepción Universal',
       homeAriaLabel: 'Percepción Universal Home',
       skipLabel: 'Skip to content',
@@ -1672,61 +2110,156 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       themeToDark: 'Switch to dark theme',
     },
     nav: {
+      home: 'Home',
+      explore: 'Explore',
       blog: 'Blog',
-      about: 'About',
       aboutErick: 'About Erick',
-      aboutEditorial: 'The Editorial',
-      pillars: 'Pillars',
-      book: 'Book',
-      project: 'Project',
+      aboutProject: 'The Project',
       community: 'Community',
-      bookFull: 'The Key to Vibration',
+      perception: 'Perception',
+      consciousness: 'Consciousness',
+      responsibility: 'Responsibility',
+      works: 'Works',
+      experiments: 'Experiments',
+      bookFull: 'La clave de la vibración',
+      purposeLabel: 'The Purpose',
+      pathLabel: 'Path of awakening',
     },
     sections: [
       { id: 'inicio', label: 'Home', shortTitle: 'Home' },
-      { id: 'blog', label: 'Blog / Essays', shortTitle: 'Blog' },
+      { id: 'proposito', label: 'Purpose', shortTitle: 'Purpose' },
+      { id: 'camino', label: 'Pillars', shortTitle: 'Pillars' },
       { id: 'pilar-percepcion', label: '01 · Perception', shortTitle: 'Perception' },
-      { id: 'juego-percepcion', label: 'Perception Game', shortTitle: 'Game' },
       { id: 'pilar-consciencia', label: '02 · Consciousness', shortTitle: 'Consciousness' },
-      {
-        id: 'pilar-espiritualidad',
-        label: '03 · Practical Spirituality',
-        shortTitle: 'Spirituality',
-      },
+      { id: 'pilar-responsabilidad', label: '03 · Responsibility', shortTitle: 'Responsibility' },
+      { id: 'experimento-pilar3', label: 'Experiment', shortTitle: 'Experiment' },
+      { id: 'blog', label: 'Blog', shortTitle: 'Blog' },
       { id: 'libro', label: 'La clave de la vibración', shortTitle: 'Book' },
-      { id: 'tiktok', label: 'TikTok', shortTitle: 'TikTok' },
-      { id: 'proyecto', label: 'The Project', shortTitle: 'Project' },
-      { id: 'autor', label: 'Erick Navarrete', shortTitle: 'Author' },
+      { id: 'autor', label: 'About the project', shortTitle: 'Author' },
       { id: 'empieza', label: 'Start Today', shortTitle: 'Start' },
       { id: 'comunidad', label: 'Community', shortTitle: 'Community' },
       { id: 'footer', label: 'Footer', shortTitle: 'End' },
     ],
     hero: {
-      eyebrow: 'Editorial Journal',
-      titleStart: 'We do not see reality as it is; we see it as we ',
-      titleAccent: 'interpret it.',
-      lead: 'A living archive of essays, field notes, and questions on perception, consciousness, and practical spirituality. Each piece is written to be read slowly and to question autopilot.',
-      ctaPrimary: 'Explore essays',
-      ctaSecondary: 'La clave de la vibración',
+      eyebrow: 'Percepción Universal',
+      titleStart: 'The reality we see is only a reflection of our ',
+      titleAccent: 'state of consciousness.',
+      lead: 'An exploration of consciousness, perception, and the ideas that help us understand our existence.',
+      ctaPrimary: 'Explore content',
+      ctaSecondary: 'Discover the project',
       scrollAria: 'Scroll down',
       scrollLabel: 'Scroll',
       isotipoAlt: 'Official Percepción Universal emblem',
     },
+    purpose: {
+      eyebrow: 'The Purpose',
+      titleStart: 'The observation of ',
+      titleAccent: 'our own reality',
+      paragraphs: [
+        'We live interpreting what we believe we see in the world. We do so through our thoughts, experiences, emotions, beliefs, and expectations. Yet rarely do we pause to observe how we construct that interpretation.',
+        'Percepción Universal is born from that curiosity: exploring the mechanisms that condition our experience, questioning what we take for granted, and discovering new ways to understand ourselves and the universe we inhabit.',
+        'It is not about finding definitive answers, but about learning to formulate better questions.',
+      ],
+      cta: 'Explore the full manifesto',
+    },
+    awakeningPath: {
+      titleStart: 'Three dimensions of ',
+      titleAccent: 'the same path.',
+      paragraphs: [
+        'The path of awakening begins when we stop taking our way of seeing the world for granted. Through perception, we learn to recognize our own filters that shape how we experience life. Through consciousness, we explore who we are beyond our identifications. And through responsibility, we bring that understanding into how we live.',
+        'Three dimensions that complement one another in one shared inquiry: knowing ourselves, understanding ourselves, and transforming our relationship with ourselves and the universe we inhabit.',
+      ],
+    },
+    pillars: [
+      {
+        id: 'pilar-percepcion',
+        routeSlug: 'percepcion',
+        num: '01',
+        eyebrow: 'PERCEPTION',
+        titleStart: 'Discovering where I am ',
+        titleAccent: 'observing from.',
+        copy: 'Our perception is conditioned by thoughts, beliefs, emotions, and past experience. Exploring it helps us recognize the filters through which we interpret the world and ourselves.',
+        topicsLabel: 'TOPICS',
+        topics: [
+          'Self-perception',
+          'Reality',
+          'Beliefs',
+          'Psychology',
+          'Ego',
+          'Cognitive biases',
+        ],
+        cta: 'Explore perception',
+      },
+      {
+        id: 'pilar-consciencia',
+        routeSlug: 'consciencia',
+        num: '02',
+        eyebrow: 'CONSCIOUSNESS',
+        titleStart: 'Exploring who is ',
+        titleAccent: 'observing everything.',
+        copy: 'An exploration of mind and consciousness beyond habitual identifications. Are we our thoughts, our story, or the awareness observing our entire experience?',
+        topicsLabel: 'TOPICS',
+        topics: [
+          'Observer',
+          'Presence',
+          'Ego',
+          'Attention',
+          'Identity',
+          'Introspection',
+        ],
+        cta: 'Explore consciousness',
+      },
+      {
+        id: 'pilar-responsabilidad',
+        routeSlug: 'responsabilidad',
+        num: '03',
+        eyebrow: 'RESPONSIBILITY',
+        titleStart: 'Taking ownership of what ',
+        titleAccent: 'we understand.',
+        copy: 'Consciousness carries responsibility for how we live. Understanding concepts or noticing patterns is not enough: we need to integrate them, question our actions, and take an active role in our own transformation.',
+        topicsLabel: 'TOPICS',
+        topics: [
+          'Coherence',
+          'Integration',
+          'Personal responsibility',
+          'Detachment',
+          'Relationships',
+          'Transformation',
+        ],
+        cta: 'Explore responsibility',
+      },
+    ],
+    pillar3Experiment: {
+      eyebrow: 'Interactive Experiment',
+      titleStart: 'Not yet ',
+      titleAccent: 'defined',
+      copy: 'Not yet defined.',
+    },
     blog: {
-      eyebrow: 'Archive / Journal',
-      titleStart: 'Latest ',
-      titleAccent: 'publications',
-      lead: 'Reflections crafted to go deeper into the themes we open on video and answer real questions about how the mind shapes experience.',
-      viewAll: 'View all essays →',
-      readEssay: 'Read essay',
+      eyebrow: 'Blog',
+      titleStart: 'Ideas that invite a ',
+      titleAccent: 'different look.',
+      lead: 'Essays, reflections, and inquiries into what surrounds us and what unfolds within us. A space to go deeper, connect concepts, and uncover perspectives we may never have considered.',
+      viewAll: 'View all essays',
+      readEssay: 'Read more',
       allCategories: 'All',
-      archiveEyebrow: 'Editorial Journal',
-      archiveTitleStart: 'Essays and ',
-      archiveTitleAccent: 'publications.',
-      archiveLead: 'A curated archive of essays combining text and photography on perception, consciousness, and practical spirituality. Each piece lives on its own page.',
+      archiveEyebrow: 'Percepción Universal Library',
+      archiveTitleStart: 'Ideas to explore ',
+      archiveTitleAccent: 'our existence.',
+      archiveLead: 'Reflections, essays, and questions born from the search to understand who we are, how we experience reality, and how we can live with greater consciousness.',
+      archiveAllFilter: 'All publications',
+      archiveFilters: ['Perception', 'Consciousness', 'Responsibility'],
+      archiveLatestTitleStart: 'Latest ',
+      archiveLatestTitleAccent: 'publications',
+      archiveLatestCopy: 'Ideas that belong to a search in constant evolution.',
+      archiveLatestCta: 'Continue reading',
+      archiveClosingTitleStart: 'Some questions deserve to ',
+      archiveClosingTitleAccent: 'stay with us',
+      archiveClosingCopy: 'If you would like to receive my upcoming reflections and essays, we can keep exploring together.',
+      archiveClosingCta: 'Stay in touch',
       archiveMetaTitle: 'Blog & Essays — Percepción Universal',
       archiveMetaDescription:
-        'An archive of essays on perception, consciousness, and practical spirituality. Read every complete piece at percepcionuniversal.com/blog/.',
+        'Reflections, essays, and questions on perception, consciousness, and responsibility at percepcionuniversal.com/blog/.',
       breadcrumbHome: 'Home',
       breadcrumbBlog: 'Blog',
       backToBlog: 'View all essays',
@@ -1736,88 +2269,81 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       previewLabel: 'Previewing',
       archiveCountLabel: 'essays',
     },
-    pillars: [
-      {
-        id: 'pilar-percepcion',
-        eyebrow: '01 / CORE PILLAR',
-        title: 'Perception',
-        titleAccent: '.',
-        copy: 'Not merely what enters through the senses, but the invisible filter through which we translate the world. Understanding how we perceive is the first step to stop reacting out of inertia and start choosing with clarity.',
-      },
-      {
-        id: 'pilar-consciencia',
-        eyebrow: '02 / CORE PILLAR',
-        title: 'Consciousness',
-        titleAccent: '.',
-        copy: 'The capacity to notice what we are thinking, feeling, and doing as it unfolds. Stepping out of mental noise to inhabit the present moment with greater honesty and composure.',
-      },
-      {
-        id: 'pilar-espiritualidad',
-        eyebrow: '03 / CORE PILLAR',
-        title: 'Practical ',
-        titleAccent: 'spirituality.',
-        copy: 'Bringing profound concepts down into daily life: how you speak to yourself, how you make choices, how you hold relationships, and what meaning you give to events—free of dogma or magic formulas.',
-      },
-    ],
     book: {
-      eyebrow: 'Featured Publication',
+      eyebrow: 'Featured Work',
       titleStart: 'La clave de la ',
       titleAccent: 'vibración',
       subtitle: 'Consciousness, energy, and conscious creation of reality',
-      lead: 'Have you ever wondered what it really means that “everything vibrates”? Far from quick formulas, this book brings vibration down into daily life: your recurring thoughts, your emotions, and your automatic choices.',
-      copy: 'It is not about “vibrating high” all the time, but about understanding how your inner state shapes how you perceive, react, and build your reality.',
+      lead: 'Some questions require more space to unfold. This book gathers explorations on how our internal state, thoughts, and attention influence the way we experience everyday life.',
+      copy: 'Far from dogma or instant promises, the book proposes honest observation, clear thinking, and coherence between what you think, feel, and do.',
       highlights: [
-        'Vibration and frequency applied to everyday life.',
-        'The real link between energy, thoughts, emotions, and outcomes.',
-        'Coherence between what you think, feel, and do—from within.',
+        'Grounded exploration of internal states, mental habits, and perception.',
+        'The everyday relationship between attention, emotions, and choices.',
+        'Practical coherence beyond spiritual clichés.',
       ],
-      cta: 'Buy now on Amazon →',
+      cta: 'View on Amazon →',
+      ctaSecondary: 'Explore the book',
       coverAria: 'Buy La clave de la vibración on Amazon',
       coverAlt:
         'Book cover of La clave de la vibración: Consciousness, energy, and conscious creation of reality',
     },
-    tiktok: {
-      eyebrow: 'On Video',
-      titleStart: 'Brief ideas for ',
-      titleAccent: 'everyday life.',
-      copy: 'Before becoming an essay, many questions are born in front of the camera. On TikTok I share direct capsules on perception, attention, and applied spirituality to interrupt the scroll with something worth thinking about.',
-      cta: `Follow ${SITE_DATA.tiktokHandle} on TikTok →`,
-    },
-    project: {
-      eyebrow: 'The Project',
-      titleStart: 'About Percepción ',
-      titleAccent: 'Universal.',
-      copy: 'Percepción Universal began as an independent editorial space dedicated to investigating how we construct reality. In an era crowded with fast answers, we prefer better questions—uniting lucid analysis, daily observation, and grounded spirituality in one quiet place.',
-    },
     author: {
-      eyebrow: 'About the Author',
-      titleStart: 'Erick ',
-      titleAccent: 'Navarrete.',
-      role: 'Author of La clave de la vibración · Creator of Percepción Universal',
-      p1: 'I started Percepción Universal out of a simple curiosity: too often we live on autopilot, reacting to what we feel without pausing to notice the filter through which we interpret it.',
-      p2: 'I write to organize those questions out loud—without dogma or empty promises—and turn ideas on consciousness, energy, and practical spirituality into clear words you can bring into everyday life.',
-      ctaAuthor: 'Amazon Author Profile →',
-      ctaSite: 'ericknavarrete.com →',
+      eyebrow: 'About the project',
+      titleStart: 'Behind every question lies ',
+      titleAccent: 'a search.',
+      role: 'I am Erick, creator of Percepción Universal',
+      p1Paragraphs: [
+        'This project grows from a curiosity running through many of my questions: understanding how we experience reality, what conditions us, and what we can discover when we learn to observe.',
+        'I enjoy connecting ideas across psychology, philosophy, science, and spirituality—exploring their meeting points without ceasing to question their differences.',
+        'I do not aim to hand down absolute truths or prepackaged answers. I want to share reflections, inquiries, and perspectives that invite us to look beyond habit. Percepción Universal is where that search takes shape.',
+      ],
+      p2: 'I write to organize those questions out loud and turn ideas about consciousness, energy, and practical spirituality into clear pages that can walk beside you daily.',
+      ctaAbout: 'About Erick →',
+      ctaAuthor: 'Amazon Profile →',
+      ctaTiktok: 'TikTok →',
       isotipoAlt: 'Official Percepción Universal emblem alongside Erick Navarrete bio',
     },
     start: {
       eyebrow: 'Start Today',
-      titleStart: 'Begin with a ',
-      titleAccent: 'different question.',
-      copyStart: 'Browse the essay archive to reflect at your own pace, or pick up ',
-      copyBook: 'La clave de la vibración',
-      copyEnd: ' and take the first step toward a more conscious way of seeing your life.',
-      ctaPrimary: 'Go to blog',
-      ctaSecondary: 'Get the book',
+      titleStart: 'Explore more ideas from ',
+      titleAccent: 'Percepción Universal',
+      copy: 'Some reflections start in an essay. Others begin with a question, a conversation, or an everyday observation. I share ideas, questions, and small explorations across different formats. If you want to follow this inquiry, you can also find me across channels.',
+      channels: [
+        {
+          id: 'tiktok',
+          eyebrow: 'Reflections & short-form video',
+          title: 'TikTok',
+          copy: 'Brief notes on perception, attention, and everyday questions.',
+          cta: 'Open TikTok →',
+          href: SITE_DATA.links.tiktok,
+        },
+        {
+          id: 'instagram',
+          eyebrow: 'Ideas, visuals & posts',
+          title: 'Instagram',
+          copy: 'Visual notes, essay excerpts, and prompts for quiet reflection.',
+          cta: 'Explore Instagram',
+          href: SITE_DATA.links.instagram,
+        },
+        {
+          id: 'youtube',
+          eyebrow: 'Conversations & deeper explorations',
+          title: 'Youtube',
+          copy: 'Long-form explorations of consciousness, mind, and human experience.',
+          cta: 'Explore Youtube',
+          href: SITE_DATA.links.youtube,
+        },
+      ],
     },
     community: {
-      eyebrow: 'Coming Soon',
-      titleStart: 'A space to ',
-      titleAccent: 'think together.',
-      copy: 'We are building a community for those who are not satisfied with consuming ideas alone. Soon we will open a calm place to share readings, discuss essays beyond social media noise, and explore these questions collectively.',
+      eyebrow: 'Community',
+      titleStart: 'If you are here, you may also be walking the ',
+      titleAccent: 'path of awakening.',
+      copy: 'That search moves me as well. I want to share with you the ideas, reflections, and discoveries I gather along the way. If you would like to explore these questions with me, leave your email. Perhaps we have much to share.',
       placeholder: 'you@email.com',
       emailAria: 'Email address',
-      cta: 'Join the waitlist',
+      cta: 'Join now',
+      secondaryCta: 'Or tell us what interests you in the community →',
       errorInvalid: 'Please enter a valid email address.',
       successPrefix: 'Thank you!',
       successSuffix: 'is now on the community waitlist.',
@@ -1832,15 +2358,8 @@ export const CONTENT: Record<Language, LocalizedContent> = {
     footer: {
       logoAria: 'Back to top of Percepción Universal',
       tagline:
-        'Essays, books, and perspectives on perception, consciousness, and practical spirituality.',
+        'Recognizing our perception. Exploring our consciousness. Taking responsibility for our transformation.',
       exploreTitle: 'Explore',
-      exploreHome: 'Home',
-      exploreBlog: 'Blog / Essays',
-      exploreConcepts: 'Core concepts',
-      exploreBook: 'La clave de la vibración',
-      exploreAboutErick: 'About Erick',
-      exploreEditorial: 'The Editorial',
-      exploreCommunity: 'Community',
       connectTitle: 'Connect',
       connectTiktok: 'TikTok',
       connectAmazon: 'Amazon Author',
@@ -1849,231 +2368,441 @@ export const CONTENT: Record<Language, LocalizedContent> = {
       legalPrivacy: 'Privacy Policy',
       legalNotice: 'Legal Notice',
       legalSitemap: 'Sitemap',
-      rights: 'All rights reserved.',
+      bottomLinePrefix:
+        '© 12.026 Percepción Universal. All rights reserved · percepcionuniversal.com · ',
+      designedByLabel: 'Website designed by Erick',
       backToTop: 'Back to top',
       backToTopAria: 'Scroll back to top',
-      designerPrefix: 'Website designed by',
-      designerName: 'Erick',
     },
     pages: {
-      aboutErick: {
-        metaTitle: 'About Erick Navarrete — Author & Creator | Percepción Universal',
+      projectPage: {
+        metaTitle: 'The Project — About Percepción Universal | Manifesto',
         metaDescription:
-          'Meet Erick Navarrete, author of La clave de la vibración and founder of the independent editorial space Percepción Universal.',
-        eyebrow: 'About the Author',
-        titleStart: 'Erick ',
-        titleAccent: 'Navarrete.',
-        role: 'Author of La clave de la vibración · Creator of Percepción Universal',
+          'An exploration of how we perceive ourselves, how we interpret the universe around us, and how we can live with greater consciousness.',
+        breadcrumbLabel: 'The Project',
+        eyebrow: 'Origin of the project',
+        titleStart: 'Percepción Universal. ',
+        titleAccent: 'A way of understanding existence.',
         subtitle:
-          'I write to ask better questions about how we perceive, what moves us on autopilot, and how to build a more honest relationship with reality.',
-        portraitAlt:
-          'Percepción Universal emblem — space reserved for Erick Navarrete portrait',
-        portraitNote: 'Reserved space for editorial portrait [Replace with photo]',
-        trajectoryEyebrow: 'My journey',
-        trajectoryTitle: 'From quiet observation to writing in public',
-        trajectory: [
-          {
-            period: 'Origin',
-            heading: 'The question that sparked the project',
-            body: '[Add your personal story here: the moment, city, or chapter where you first began questioning why two people experience the exact same reality differently.]',
-          },
-          {
-            period: 'Exploration',
-            heading: 'From private notes to clear prose',
-            body: '[Share which readings, experiences, or disciplines shaped your perspective and why you chose to bring consciousness and energy into everyday language.]',
-          },
-          {
-            period: 'Present',
-            heading: 'Books, essays, and short-form video',
-            body: '[Summarize your current chapter: releasing La clave de la vibración on Amazon, building the journal on percepcionuniversal.com, and shaping the community.]',
-          },
+          'An exploration of how we perceive ourselves, how we interpret the universe around us, and how we can live with greater consciousness.',
+        whatIsTitleStart: 'What is ',
+        whatIsTitleAccent: 'Percepción Universal?',
+        whatIsParagraphs: [
+          'Percepción Universal begins with a quiet urge to understand our own existence.',
+          'We inhabit a reality we interpret constantly through thoughts, emotions, beliefs, and lived experience. Yet we rarely pause to question where we are observing everything from.',
+          'What can we discover about ourselves once we begin observing our reality from another perspective?',
+          'That question is the starting point of Percepción Universal.',
+          'A space where philosophy, psychology, and spirituality meet to examine the nature of our experience.',
         ],
-        philosophyEyebrow: 'Writing philosophy',
-        philosophyTitle: 'Writing to bring clarity to the lens',
-        philosophyParagraphs: [
-          'I do not write to echo motivational slogans or hand out sealed answers. I write because putting an inquiry into words helps separate what actually happened from the story the mind layered on top.',
-          'Each essay in the blog aims to be a quiet pause against the noise: ideas on perception, attention, and practical spirituality expressed with honesty and restraint.',
+        pathTitleStart: 'Awakening ',
+        pathTitleAccent: 'as a path',
+        pathParagraphs: [
+          'I understand awakening as a process of recognition, exploration, and transformation.',
+          'It starts when we realize our perception is not necessarily absolute reality. It continues as we examine the nature of consciousness beyond who we assume we are. And it gains meaning when we take responsibility for living from that understanding.',
+          'It is not a destination to reach. It is a way of walking through existence.',
         ],
-        philosophyQuote:
-          'A good question does not calm the rush—it restores the space to look again.',
-        ctaBlog: 'Read essays on the blog →',
-        tiktokEyebrow: 'On Video · @percepcionuniversal',
-        tiktokTitleStart: 'Ideas are born in front of the ',
-        tiktokTitleAccent: 'camera.',
-        tiktokCopy:
-          'Before turning into a long-form essay, many reflections begin as direct notes on TikTok. There I share brief questions on perception, focus, and daily consciousness to interrupt the scroll with something worth considering.',
-        tiktokCta: `Follow ${SITE_DATA.tiktokHandle} on TikTok →`,
-        linkEditorial: 'Explore The Editorial →',
-        linkBook: 'View La clave de la vibración →',
-        linkCommunity: 'Join the community →',
-      },
-      editorial: {
-        metaTitle: 'The Editorial — Percepción Universal | Manifesto & Pillars',
-        metaDescription:
-          'Read the origin manifesto of Percepción Universal and explore its three editorial pillars: Perception, Consciousness, and Practical Spirituality.',
-        eyebrow: 'The Editorial / Project',
-        titleStart: 'About Percepción ',
-        titleAccent: 'Universal.',
-        subtitle:
-          'An independent editorial space dedicated to exploring how we construct reality—without noise, dogma, or quick formulas.',
-        manifestoEyebrow: 'Origin manifesto',
-        manifestoTitle: 'Why this space exists',
-        manifestoParagraphs: [
-          'We live in an era saturated with instant answers, polarized takes, and thirty-second advice. Amid that volume, the ability to pause and notice what we are thinking—and why we react the way we do—has grown rare.',
-          'Percepción Universal began as a calm counterweight: gathering essays, books, and video notes that bridge lucid analysis, daily observation, and grounded spirituality.',
-          'We do not aim to persuade anyone into a doctrine or promise shortcuts. We offer clean language, honest questions, and readings that keep working quietly long after you close the tab.',
-        ],
-        manifestoQuote:
-          'We do not see reality as it is; we see it as we interpret it.',
-        pillarsEyebrow: 'Editorial architecture',
-        pillarsTitle: 'The three pillars holding the work',
-        pillars: [
+        foundationsTitleStart: 'The foundations of ',
+        foundationsTitleAccent: 'Percepción Universal',
+        foundations: [
           {
             num: '01',
-            title: 'Perception',
-            lead: 'The invisible filter through which we translate the world.',
-            body: 'We explore how memory, emotional state, bias, and expectation turn a neutral fact into opposite experiences. Understanding perception helps stop mistaking interpretation for absolute truth.',
+            routeSlug: 'percepcion',
+            title: '01 / Perception',
+            body: 'Recognizing where we observe the world and ourselves from.',
           },
           {
             num: '02',
-            title: 'Consciousness',
-            lead: 'Inhabiting what you think, feel, and do as it happens.',
-            body: 'Consciousness is not a mystical state reserved for a few, but the concrete practice of reclaiming authorship over your attention—noticing autopilot early and choosing how you respond.',
+            routeSlug: 'consciencia',
+            title: '02 / Consciousness',
+            body: 'Exploring what we are beyond our thoughts, our story, and our identity.',
           },
           {
             num: '03',
-            title: 'Practical spirituality',
-            lead: 'Profound concepts grounded in daily life.',
-            body: 'We translate coherence, vibration, and presence into tangible decisions: how you speak to yourself, how you hold relationships, and what meaning you build amid uncertainty.',
+            routeSlug: 'responsabilidad',
+            title: '03 / Responsibility',
+            body: 'Taking ownership of what we understand and turning it into lived experience.',
           },
         ],
-        nextStepsEyebrow: 'Keep exploring',
-        nextStepsTitle: 'Other doors inside the editorial',
-        linkAuthorTitle: 'About Erick Navarrete',
-        linkAuthorDesc: 'The story behind the project, writing philosophy, and short-form video work.',
-        linkBookTitle: 'La clave de la vibración',
-        linkBookDesc: 'Consciousness, energy, and conscious creation of reality—the first published book.',
-        linkCommunityTitle: 'Community',
-        linkCommunityDesc: 'Help shape our upcoming space for shared reading, dialogue, and live sessions.',
+        sharedTitleStart: 'A shared ',
+        sharedTitleAccent: 'search',
+        sharedParagraphs: [
+          'Percepción Universal does not claim to establish absolute truth or dictate anyone’s spiritual path.',
+          'It is the expression of my own inquiry, the questions walking alongside me, and the understandings I gradually integrate.',
+          'If something you find here resonates with you, perhaps we share a few questions in common.',
+        ],
+        ctaPrimary: 'Explore the path of awakening',
+        ctaSecondary: 'Meet the creator',
+      },
+      aboutErick: {
+        metaTitle: 'About Erick — Author & Creator | Percepción Universal',
+        metaDescription:
+          'I am Erick. I am also learning to wake up. Author and creator of Percepción Universal.',
+        breadcrumbLabel: 'About Erick',
+        eyebrow: 'Behind Percepción Universal',
+        titleStart: 'I am Erick. I am also ',
+        titleAccent: 'learning to wake up.',
+        subtitle: 'Author and creator of Percepción Universal.',
+        intro:
+          'I am driven by curiosity to understand who we are, what it means to be alive, and what we uncover once we start observing existence through consciousness.',
+        portraitAlt:
+          'Percepción Universal emblem — editorial portrait of Erick Navarrete',
+        sections: [
+          {
+            headingStart: 'A personal ',
+            headingAccent: 'search',
+            paragraphs: [
+              'Percepción Universal is the expression of my own inner exploration.',
+              'I am curious about the link between our consciousness and the reality we experience, questioning the beliefs that condition perception, and discovering what lies beyond the identity we built.',
+              'I see existence as a school for learning. Every experience, bond, and question can become an opening to know ourselves a little more.',
+            ],
+          },
+          {
+            headingStart: 'The universe as a ',
+            headingAccent: 'learning space',
+            paragraphs: [
+              'I like to regard the universe as a school for consciousness.',
+              'From that perspective, life is not simply a chain of external events. It is also an invitation to notice what those events awaken inside us, recognize our patterns, and understand our relationship with everything around us.',
+              'This perspective runs throughout the way I write, reflect, and experience spirituality.',
+            ],
+          },
+          {
+            headingStart: 'Sharing what I am ',
+            headingAccent: 'coming to understand',
+            paragraphs: [
+              'I write because putting what I experience into words lets me observe it from another vantage point.',
+              'Through books, essays, and videos, I share the ideas walking with me, the questions I still cannot answer, and the insights I strive to bring into daily life.',
+              'I do not speak from arrival, but from exploration.',
+              'Percepción Universal is home to that whole process.',
+            ],
+          },
+        ],
+        closingHeadingStart: 'Perhaps we are walking ',
+        closingHeadingAccent: 'similar questions',
+        closingCopy:
+          'If anything I share finds a place inside you, I invite you to keep exploring alongside me.',
+        ctaPrimary: 'Find me on TikTok',
+        ctaSecondary: 'Explore my publications',
+        signatureName: 'Erick',
+        signatureRole: 'Creator of Percepción Universal.',
+      },
+      dimensions: {
+        percepcion: {
+          slug: 'percepcion',
+          metaTitle: 'Perception — 01 / Path of awakening | Percepción Universal',
+          metaDescription:
+            'The way we perceive the world also reveals something about ourselves.',
+          breadcrumbLabel: 'Perception',
+          eyebrow: '01 / Path of awakening',
+          titleStart: 'Discovering where I am ',
+          titleAccent: 'observing from.',
+          subtitle:
+            'The way we perceive the world also reveals something about ourselves.',
+          blocks: [
+            {
+              headingStart: 'Perception ',
+              headingAccent: 'as a mirror',
+              body: 'Each person experiences reality from a different place. Our history, beliefs, thoughts, and inner state shape how we interpret our surroundings. What we notice speaks not only of the outer world, but also of what lives inside us. Understanding that relationship is the first step along the path.',
+            },
+            {
+              headingStart: 'Questioning what we ',
+              headingAccent: 'think we see',
+              body: 'How much of what you perceive belongs to what is occurring, and how much to the interpretation you build around it? Recognizing our filters keeps us from mistaking perspective for absolute truth and opens a wider gaze.',
+            },
+            {
+              headingStart: 'Observing to ',
+              headingAccent: 'know ourselves',
+              body: 'What unsettles us, what we admire, what we reject, and what we constantly chase can all become avenues for self-inquiry. Perception thus transforms into an instrument of self-knowledge.',
+            },
+          ],
+          exploreHeadingStart: 'Explore your ',
+          exploreHeadingAccent: 'perception',
+          exploreCopy:
+            'Essays, reflections, and experiments to understand how we interpret the world and ourselves.',
+          topicsLabel: 'Topics:',
+          topics:
+            'Self-perception, reality, beliefs, psychology, projection, ego, and cognitive biases.',
+          exploreCta: 'Explore publications on perception',
+          nextHeading: 'Next dimension / Consciousness',
+          nextCopy:
+            'If I can observe my own perception, who is the one doing the observing?',
+          nextCta: 'Continue toward consciousness',
+          nextRoute: 'consciencia',
+        },
+        consciencia: {
+          slug: 'consciencia',
+          metaTitle: 'Consciousness — 02 / Path of awakening | Percepción Universal',
+          metaDescription:
+            'Beyond thoughts, emotions, memories, and identities, there remains the question of who experiences everything we observe.',
+          breadcrumbLabel: 'Consciousness',
+          eyebrow: '02 / Path of awakening',
+          titleStart: 'Exploring who is ',
+          titleAccent: 'observing everything.',
+          subtitle:
+            'Beyond our thoughts, emotions, memories, and identities remains the question of who is experiencing all that we are able to observe.',
+          blocks: [
+            {
+              headingStart: 'Who am I beyond ',
+              headingAccent: 'who I think I am?',
+              body: 'Throughout life we assemble an identity—through our name, history, ties, achievements, and trials. Yet are we merely what we identify with? If we can watch our thoughts and question our identity, perhaps a deeper dimension deserves exploration.',
+            },
+            {
+              headingStart: 'Beyond ',
+              headingAccent: 'the ego',
+              body: 'Exploring consciousness does not mean rejecting identity, but questioning total identification with it. Ego belongs to the human journey; stepping outside its monopoly opens a new relationship with ourselves and the universe.',
+            },
+            {
+              headingStart: 'The nature of ',
+              headingAccent: 'consciousness',
+              body: 'What is consciousness? How does it relate to time, space, and matter? These questions span philosophy, science, and spiritual traditions—and probing them reveals the edges of what we assume we know.',
+            },
+          ],
+          exploreHeadingStart: 'Explore your ',
+          exploreHeadingAccent: 'consciousness',
+          exploreCopy:
+            'Reflections on being, presence, and the mystery of experiencing existence.',
+          topicsLabel: 'Topics:',
+          topics:
+            'Observer, presence, ego, identity, time, universe, and the nature of consciousness.',
+          exploreCta: 'Explore publications on consciousness',
+          nextHeading: 'Next dimension / Responsibility',
+          nextCopy:
+            'What meaning does understanding consciousness hold if it does not transform the way we live?',
+          nextCta: 'Continue toward responsibility',
+          nextRoute: 'responsabilidad',
+        },
+        responsabilidad: {
+          slug: 'responsabilidad',
+          metaTitle: 'Responsibility — 03 / Path of awakening | Percepción Universal',
+          metaDescription:
+            'Spiritual understanding gains meaning when it begins to transform how we experience existence.',
+          breadcrumbLabel: 'Responsibility',
+          eyebrow: '03 / Path of awakening',
+          titleStart: 'Taking ownership of what ',
+          titleAccent: 'we understand.',
+          subtitle:
+            'Spiritual understanding gains meaning when it begins to transform how we experience existence.',
+          blocks: [
+            {
+              headingStart: 'Understanding is not ',
+              headingAccent: 'integrating',
+              body: 'We can speak of detachment while clinging, discuss the ego while seeking validation, or study presence while living in yesterday and tomorrow. Genuine shift comes from embodying what we grasp.',
+            },
+            {
+              headingStart: 'The responsibility ',
+              headingAccent: 'of awakening',
+              body: 'Noticing our reactions and patterns allows us to participate consciously in how we respond, learn, and relate—without illusions of total control or self-blame.',
+            },
+            {
+              headingStart: 'Spirituality as ',
+              headingAccent: 'lived experience',
+              body: 'Everyday life is where understanding becomes real: in relationships, choices, conflict, and how we meet ourselves daily.',
+            },
+          ],
+          exploreHeadingStart: 'Explore ',
+          exploreHeadingAccent: 'responsibility',
+          exploreCopy:
+            'Reflections, exercises, and practices to integrate consciousness into daily experience.',
+          topicsLabel: 'Topics:',
+          topics:
+            'Coherence, integration, detachment, relationships, presence, personal responsibility, and transformation.',
+          exploreCta: 'Explore publications on responsibility',
+          nextHeading: 'The path continues',
+          nextCopy:
+            'Each experience offers a fresh chance to observe, understand, and integrate. Awakening does not finish—it is practiced.',
+          nextCta: 'Return to the path of awakening',
+          nextRoute: 'home',
+          nextAnchor: 'camino',
+        },
+      },
+      worksIndex: {
+        metaTitle: 'Works by Erick — Books & publications | Percepción Universal',
+        metaDescription:
+          'Some questions require time, silence, and space to be explored. Discover the books of Percepción Universal.',
+        breadcrumbLabel: 'Works',
+        eyebrow: 'Works by Erick',
+        titleStart: 'The search also takes shape ',
+        titleAccent: 'in words.',
+        subtitle:
+          'Some questions need time, silence, and room to unfold. My books gather reflections and insights from my own path to share fresh perspectives on consciousness and existence.',
+        publishedHeadingStart: 'Published ',
+        publishedHeadingAccent: 'works',
+        publishedLead:
+          'Explore the books belonging to the editorial universe of Percepción Universal.',
+        bookTitle: 'La clave de la vibración',
+        bookSubtitle: 'Consciousness, energy, and conscious creation of reality.',
+        ctaDiscover: 'Discover the book',
+        ctaBuyAmazon: 'Get it on Amazon',
+        closingNote:
+          'Each work represents a moment in my search—a way of observing, understanding, and naming what I uncover.',
+        additionalBooks: [
+          {
+            id: 'ego',
+            eyebrow: 'Spiritual Guide · Ebook',
+            titleStart: 'Tu ego ',
+            titleAccent: '¿te está arruinando la vida?',
+            subtitle:
+              'The definitive guide to freeing yourself from your mind and living from consciousness and freedom',
+            coverImage: '/assets/aistudio/image_39a9d109.png',
+            coverAlt:
+              'Cover of Tu ego ¿te está arruinando la vida? by Erick Navarrete',
+            coverAria:
+              'View Tu ego ¿te está arruinando la vida? on Amazon',
+            amazonUrl:
+              'https://www.amazon.com.br/dp/B0F3685PWR?lv=shuf&channelId=425&plpRedirect=mhFallback',
+            lead: 'What if the greatest obstacle in your life… were yourself?',
+            introParagraphs: [
+              'Do you feel something holding you back without quite knowing what it is? Do you repeat the same patterns in love, in your relationships, or in your thoughts… and nothing changes?',
+              'Perhaps it is not the world. Perhaps it is your ego.',
+              'An intimate and transformative spiritual guide for those ready to look inward. With a warm and reflective voice, this ebook invites you to uncover how the ego operates without you noticing:',
+            ],
+            bullets: [
+              'In your relationships',
+              'In your need for approval',
+              'In your fears and expectations',
+              'In the constant judgment toward yourself and others',
+            ],
+            bridgeParagraphs: [
+              'This is not a technical manual. It is an honest conversation, a conscious pause, a loving mirror guiding you to release control, return to the present, and reconnect with your true self.',
+            ],
+            idealTitle: 'Ideal for those seeking to:',
+            idealItems: [
+              'Heal relationships from self-love',
+              'Understand the ego without complex theories',
+              'Begin a spiritual path without dogma',
+            ],
+            closingParagraphs: [
+              'If you feel it is time to transform your life from within… this book is for you.',
+            ],
+          },
+          {
+            id: 'permanece',
+            eyebrow: 'Poetic Novel · Ebook',
+            titleStart: 'Todo lo que ',
+            titleAccent: 'permanece',
+            coverImage: '/assets/aistudio/image_8ca8588b.png',
+            coverAlt:
+              'Cover of Todo lo que permanece by Erick Navarrete',
+            coverAria: 'View Todo lo que permanece on Amazon',
+            amazonUrl:
+              'https://www.amazon.com.br/Todo-lo-que-permance-Spanish-ebook/dp/B0F9R55FLZ?ref_=ast_author_dp&th=1&psc=1',
+            lead: 'What if death were not an ending, but an invisible beginning?',
+            introParagraphs: [
+              'Elías is 29 years old and leads an apparently ordinary life. Yet one day time stops and his world warps. A shadow follows him, and everything familiar begins to dissolve.',
+              'Todo lo que permanece is a poetic and introspective novel about death, identity, and spiritual awakening. Through writing, Elías embarks on a journey into the invisible—a crossing between what was and what can still be.',
+              'If you are drawn to stories about altered realities, inner transformation, losses that awaken, and unsettling questions, this book is for you.',
+            ],
+            closingParagraphs: [
+              'A story about what slips away… and what, deep down, never ceases to remain.',
+              'Ideal for readers of The Little Prince, Siddhartha, or The Tibetan Book of Living and Dying.',
+            ],
+          },
+        ],
       },
       bookLanding: {
         metaTitle:
-          'La clave de la vibración — Book by Erick Navarrete | Percepción Universal',
+          'La clave de la vibración — By Erick Navarrete | Percepción Universal',
         metaDescription:
-          'Discover La clave de la vibración: consciousness, energy, and conscious creation of reality. Full synopsis, core themes, and Amazon link.',
-        eyebrow: 'Book · Published Edition',
+          'Consciousness, energy, and conscious creation of reality. An exploration of the link between inner state and experienced reality.',
+        breadcrumbWorks: 'Works',
+        eyebrow: 'A work by Erick Navarrete',
         titleStart: 'La clave de la ',
         titleAccent: 'vibración',
-        subtitle: 'Consciousness, energy, and conscious creation of reality',
-        lead: 'Have you ever wondered what it really means that “everything vibrates”? Far from magic formulas, this book grounds vibration in everyday life: your recurring thoughts, daily emotions, and automatic decisions.',
-        ctaBuy: 'Buy on Amazon →',
-        ctaAuthor: 'View author profile',
-        synopsisEyebrow: 'Synopsis & core thesis',
-        synopsisTitle: 'Vibration beyond spiritual cliché',
-        synopsisParagraphs: [
-          'Vibration, energy, and the universe are mentioned constantly—yet rarely explained in terms of daily life: how they connect to repeating patterns, how you react under pressure, or the outcomes you keep revisiting.',
-          'If everything is energy in motion, then your internal state directly shapes how you perceive, interpret, and build your reality. The point is not forcing artificial positivity or “vibrating high” all day, but understanding your inner state honestly.',
-          'This book proposes observation, comprehension, and coherence between thought, emotion, and action as a responsible foundation to transform your experience from within.',
+        titlePlain: 'La clave de la vibración',
+        subtitle: 'Consciousness, energy, and conscious creation of reality.',
+        intro:
+          'An exploration of the relationship between our inner state and the reality we experience.',
+        ctaBuy: 'Get it on Amazon',
+        beyondTitleStart: 'Beyond the concept ',
+        beyondTitleAccent: 'of vibration',
+        beyondParagraphs: [
+          'What does it genuinely mean to speak of energy and vibration? How do these concepts relate to our everyday thoughts, emotions, and lived experience?',
+          'La clave de la vibración offers a grounded spiritual perspective on reality, inviting us to notice our internal states and see how they participate in what we experience.',
+          'It is not about chasing nonstop positivity, but meeting ourselves honestly and cultivating a more conscious relationship with what we feel, think, and do.',
         ],
-        synopsisQuote:
-          'No fast formulas or magic fixes—only comprehension, observation, and awareness.',
-        forWhoEyebrow: 'Who this book is for',
-        forWhoTitle: 'A read designed for those seeking clarity',
-        forWhoItems: [
-          'Those who notice repeating inner states and want to understand why they persist.',
-          'Those wishing to understand energy beyond vague spiritual slogans.',
-          'Those looking for a more conscious, calm way to inhabit everyday life.',
-          'Readers who value honest inquiry over instant promises.',
-        ],
-        insideEyebrow: 'What you will find inside',
-        insideTitle: 'Six essential thematic axes',
+        insideTitleStart: 'What you will find ',
+        insideTitleAccent: 'inside',
         insideItems: [
           {
             num: '01',
-            title: 'Vibration in daily life',
-            desc: 'What vibration and frequency genuinely mean when applied to concrete experience.',
+            title: 'Vibration & energy',
+            desc: 'Exploring these concepts from a grounded spiritual perspective.',
           },
           {
             num: '02',
-            title: 'Consciousness & the universe',
-            desc: 'How attention and awareness shape the way you experience everything around you.',
+            title: 'Consciousness & reality',
+            desc: 'The relationship between our inner state and how we experience the world.',
           },
           {
             num: '03',
-            title: 'Thoughts, emotions & outcomes',
-            desc: 'The practical link between sustained internal states, choices, and habits.',
+            title: 'Thoughts & emotions',
+            desc: 'Recognizing the internal patterns shaping everyday life.',
           },
           {
             num: '04',
-            title: 'Beyond “vibrating high”',
-            desc: 'Why suppressing discomfort transforms nothing and how to listen without judgment.',
+            title: 'Coherence',
+            desc: 'Integrating what we think, feel, and do.',
           },
           {
             num: '05',
-            title: 'Inner coherence',
-            desc: 'Aligning what you think, what you feel, and what you actually do each day.',
-          },
-          {
-            num: '06',
-            title: 'Responsible transformation',
-            desc: 'A grounded, realistic perspective on your role in shaping your own experience.',
+            title: 'Conscious transformation',
+            desc: 'Taking an active role in our own evolution.',
           },
         ],
-        closingTitle: 'Start reading today',
+        closingTitleStart: 'An invitation to look ',
+        closingTitleAccent: 'within',
         closingCopy:
-          'If you have ever wondered how your internal state influences the reality you live, this book offers a clearer path to seeing it.',
-        closingCta: 'Get it on Amazon →',
+          'Perhaps understanding our relationship with reality starts by observing the relationship we keep with ourselves.',
+        closingCta: 'Start reading on Amazon',
       },
       communityPage: {
-        metaTitle: 'Community — Percepción Universal | Shape the upcoming space',
+        metaTitle: 'Community — A meeting space | Percepción Universal',
         metaDescription:
-          'Join the Percepción Universal community waitlist and share the formats and topics you would like to explore together.',
-        eyebrow: 'Community in progress',
-        titleStart: 'Thinking together, without ',
-        titleAccent: 'noise.',
-        lead: 'Before opening the doors, we want to hear from the readers who will give this space meaning. Complete 4 brief steps to help design it with us and receive priority access.',
+          'Perhaps we have much to share. A meeting space for curious minds exploring existence together.',
+        eyebrow: 'A meeting space',
+        titleStart: 'Perhaps we have much ',
+        titleAccent: 'to share.',
+        copy: 'If you are here, you may also be walking the path of awakening. Percepción Universal began as a personal search, yet I would love for it to become a gathering space for other minds exploring existence. I do not yet know its exact shape—and I would love to discover it with you.',
+        surveyEyebrow: 'Join the community',
+        surveyTitleStart: 'Help shape ',
+        surveyTitleAccent: 'this space',
         stepLabel: 'Step',
         ofLabel: 'of',
         prev: '← Back',
         next: 'Next →',
-        submit: 'Submit & join →',
+        submit: 'Submit participation →',
         submitting: 'Sending...',
         step1: {
-          eyebrow: 'Interests',
-          title: 'What are you most interested in doing inside the community?',
-          hint: 'Select one or more options.',
+          title: 'What interests you most in the community?',
+          hint: 'Select all options that apply.',
           options: [
-            'Book clubs / essay discussions',
+            'Reading clubs / discussing essays',
             'Live Q&A sessions',
-            'Gatherings on practical spirituality',
-            'Early drafts and unpublished texts',
-            'Workshops or guided exercises',
+            'Practical spirituality gatherings',
+            'Receiving drafts and unpublished texts',
+            'Access to workshops or dynamics',
           ],
-          errorRequired: 'Please select at least one option to continue.',
+          errorEmpty: 'Please select at least one option to continue.',
         },
         step2: {
-          eyebrow: 'Format',
           title: 'Which format do you prefer for participating?',
-          hint: 'Choose the rhythm that suits you best.',
+          hint: 'Choose one option.',
           options: [
             'Written reading group / forum',
             'Live streams or video calls',
             'Email / newsletter',
             'No preference',
           ],
-          errorRequired: 'Please choose a preferred format to continue.',
+          errorEmpty: 'Please choose a participation format to continue.',
         },
         step3: {
-          eyebrow: 'Your perspective',
-          title: 'Is there a topic or question you would love us to explore together?',
-          hint: 'This step is completely optional.',
-          placeholder:
-            'Share a question, book, essay idea, or theme around perception, consciousness, or practical spirituality...',
+          title: 'Is there any topic or question you would like us to explore together?',
+          hint: 'Share any question on perception, consciousness, or everyday life.',
+          placeholder: 'E.g. How to sustain presence during work pressure or uncertainty...',
           optionalTag: 'Optional',
         },
         step4: {
-          eyebrow: 'Contact',
-          title: 'Where should we reach you when doors open?',
+          title: 'Your contact details',
+          hint: 'No spam—we will only reach out when we open the community.',
           nameLabel: 'Name',
           namePlaceholder: 'Your name',
           emailLabel: 'Email address',
@@ -2081,22 +2810,52 @@ export const CONTENT: Record<Language, LocalizedContent> = {
           consentPrefix: 'I have read and accept the ',
           consentLink: 'Privacy Policy',
           consentSuffix:
-            ' and consent to Percepción Universal contacting me about the upcoming community.',
+            ' and consent to Percepción Universal contacting me regarding the upcoming community.',
           errorName: 'Please enter your name.',
           errorEmail: 'Please enter a valid email address.',
           errorConsent:
-            'You must accept the Privacy Policy before submitting your request.',
+            'You must accept the Privacy Policy and give consent before continuing.',
         },
         success: {
-          eyebrow: 'Request received',
-          title: 'Thank you for being here from the beginning.',
+          eyebrow: 'Registration complete',
+          titleStart: 'Thank you for sharing ',
+          titleAccent: 'your perspective.',
           message:
-            'We have saved your preferences and email. We will reach out personally before opening the Percepción Universal community.',
+            'We have received your preferences to help shape the Percepción Universal community. We will write once this space opens.',
           backHome: 'Back to home',
           goBlog: 'Explore the blog →',
         },
         errorSubmit:
-          'We could not submit the form right now. Please check your connection or try again in a moment.',
+          'We could not submit the form right now. Please check your connection or try again shortly.',
+      },
+      experimentsPage: {
+        metaTitle: 'Experiments & Practices — Experience over theory | Percepción Universal',
+        metaDescription:
+          'Experiences, exercises, and practices inviting self-observation and real integration.',
+        breadcrumbLabel: 'Experiments',
+        eyebrow: 'From knowledge to experience',
+        titleStart: 'Some things can only be understood by ',
+        titleAccent: 'experiencing them.',
+        copy: 'Exploring perception and consciousness does not stop on the page. This space brings together experiences, exercises, and practices inviting us to observe ourselves, question our interpretations, and integrate new understanding into daily life.',
+        cards: [
+          {
+            num: '01',
+            title: 'Experimenting perception',
+            desc: 'Discover how your mind interprets the information it receives.',
+          },
+          {
+            num: '02',
+            title: 'Exploring consciousness',
+            desc: 'Take a quiet moment to notice what unfolds within you.',
+          },
+          {
+            num: '03',
+            title: 'Practicing responsibility',
+            desc: 'Carry what you understand into your decisions, ties, and way of living.',
+          },
+        ],
+        ctaStart: 'Start an experience',
+        activeBadge: 'Live experiment',
       },
     },
     posts: EN_POSTS,
@@ -2254,11 +3013,16 @@ export const CONTENT: Record<Language, LocalizedContent> = {
             paragraphs: ['Complete navigation architecture of Percepción Universal:'],
             list: [
               'Home — Editorial landing page (/)',
-              'Blog — Essay archive with featured stage (/blog/)',
-              'About Erick Navarrete — Journey and philosophy (/sobre-erick/)',
-              'The Editorial — Manifesto and three pillars (/sobre-percepcion/)',
-              'La clave de la vibración — Dedicated book page (/libros/la-clave-de-la-vibracion/)',
-              'Community — Multi-step form (/comunidad/)',
+              'The Project — Origin & foundations (/el-proyecto/)',
+              'About Erick — Behind Percepción Universal (/sobre-erick/)',
+              'Perception — 01 / Path of awakening (/percepcion/)',
+              'Consciousness — 02 / Path of awakening (/consciencia/)',
+              'Responsibility — 03 / Path of awakening (/responsabilidad/)',
+              'Blog — Percepción Universal library (/blog/)',
+              'Works — Books & publications (/obras/)',
+              'La clave de la vibración — Individual work (/obras/la-clave-de-la-vibracion/)',
+              'Community — A meeting space (/comunidad/)',
+              'Experiments & practices (/experimentos/)',
               'Privacy Policy (/politica-de-privacidad/)',
               'Legal Notice (/aviso-legal/)',
             ],

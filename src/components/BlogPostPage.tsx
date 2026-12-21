@@ -180,9 +180,8 @@ export function BlogPostPage({
               return (
                 <blockquote
                   key={idx}
-                  className="my-10 py-7 border-y text-center text-[clamp(1.25rem,2.3vw,1.55rem)] italic font-light leading-[1.52] title-shadow"
+                  className="my-12 py-4 text-center text-[clamp(1.25rem,2.3vw,1.58rem)] italic font-light leading-[1.52] title-shadow"
                   style={{
-                    borderColor: 'var(--border-subtle)',
                     color: 'var(--text-primary)',
                   }}
                 >
@@ -250,10 +249,7 @@ export function BlogPostPage({
         </div>
 
         {/* End-of-article Book Callout & Next Essay Navigation */}
-        <div
-          className="max-w-[720px] mx-auto mt-16 pt-10 border-t"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <div className="max-w-[720px] mx-auto mt-20">
           <p
             className="title-shadow text-[1.25rem] font-black mb-3"
             style={{ color: 'var(--text-primary)' }}
@@ -289,10 +285,7 @@ export function BlogPostPage({
           </div>
 
           {nextPost && nextPost.id !== post.id && (
-            <div
-              className="pt-8 border-t"
-              style={{ borderColor: 'var(--border-subtle)' }}
-            >
+            <div className="pt-4">
               <span className="eyebrow mb-3">{copy.drawer.nextEssay}</span>
               <a
                 href={nextHref}

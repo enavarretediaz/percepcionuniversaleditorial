@@ -14,11 +14,10 @@ interface HomeBlogShowcaseProps {
 }
 
 /**
- * High-impact interactive blog showcase for the Home page (#blog):
- * - 1 monumental Featured Essay stage (smoothly swaps on hover/focus of the tiles below)
- * - 5 visually weighted essay tiles underneath with monochrome 16:9 covers
- * - Quiet category underline filters for instant client-side exploration
- * - Every essay uses a real <a href="/blog/<slug>/"> link for clean SEO crawling
+ * Interactive blog showcase for the Home page (#blog):
+ * - 1 Featured Essay stage (swaps on hover/focus of the tiles below)
+ * - 5 essay tiles underneath with monochrome 16:9 covers
+ * - Category underline filters matching Todos (6) | Espiritualidad (2) | Consciencia (2) | Percepción (2)
  */
 export function HomeBlogShowcase({
   posts,
@@ -26,10 +25,9 @@ export function HomeBlogShowcase({
   onSelectPost,
   onGoBlog,
 }: HomeBlogShowcaseProps) {
-  // Always sort newest first so the latest published essay is the Featured blog
+  // Sort newest first so post-03 (2026-12-20) is Featured by default
   const sortedPosts = useMemo(
-    () =>
-      [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    () => [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     [posts]
   );
 
@@ -42,7 +40,6 @@ export function HomeBlogShowcase({
     [sortedPosts]
   );
 
-  // Keep 1 Featured (latest) + 5 others below in the default "All" view
   const secondaryPosts = useMemo(() => {
     if (selectedCategory === '__all__') {
       return sortedPosts.slice(1, 6);
@@ -50,7 +47,6 @@ export function HomeBlogShowcase({
     return sortedPosts.filter((p) => p.category === selectedCategory);
   }, [sortedPosts, selectedCategory]);
 
-  // Currently spotlighted essay shown in the big Featured stage above
   const spotlightPost = useMemo(() => {
     if (spotlightId) {
       const found = sortedPosts.find((p) => p.id === spotlightId);
@@ -65,7 +61,6 @@ export function HomeBlogShowcase({
   const isPreviewing = spotlightId !== null && spotlightId !== defaultFeatured.id;
   const spotlightHref = getPostPath(spotlightPost.id);
 
-  // For filtered views, avoid duplicating the spotlight item twice inside a tiny list if >1 item
   const gridColsClass =
     secondaryPosts.length <= 2
       ? 'grid-cols-1 sm:grid-cols-2'
@@ -84,7 +79,7 @@ export function HomeBlogShowcase({
             <span className="accent-it">{copy.titleAccent}</span>
           </h2>
           <p
-            className="reveal delay-1 body-shadow max-w-[590px] font-light leading-[1.68]"
+            className="reveal delay-1 body-shadow max-w-[660px] font-light leading-[1.68]"
             style={{ color: 'var(--text-body)' }}
           >
             {copy.lead}
@@ -100,25 +95,78 @@ export function HomeBlogShowcase({
             }}
             className="btn-pu btn-pu-ghost btn-pu-sm"
           >
-            <span>
-              {copy.viewAll.replace(' →', '')} ({posts.length})
-            </span>
+            <span>{copy.viewAll}</span>
             <ArrowRight size={14} strokeWidth={2} />
           </a>
         </div>
       </div>
 
-      {/* 1. FEATURED ESSAY STAGE (Interactive preview target) */}
+      {/* Category Filter Tabs */}
+      <div
+        role="group"
+        aria-label={copy.breadcrumbBlog}
+        className="reveal delay-2 flex flex-wrap items-center justify-between gap-4 mb-7"
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory('__all__');
+              setSpotlightId(null);
+            }}
+            aria-pressed={selectedCategory === '__all__'}
+            className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
+              selectedCategory === '__all__' ? 'active' : ''
+            }`}
+          >
+            {copy.allCategories}
+            <span className="ml-1.5 opacity-60 tabular-nums">
+              ({posts.length})
+            </span>
+          </button>
+
+          {categories.map((category) => {
+            const count = sortedPosts.filter((p) => p.category === category).length;
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setSpotlightId(null);
+                }}
+                aria-pressed={active}
+                className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
+                  active ? 'active' : ''
+                }`}
+              >
+                {category}
+                <span className="ml-1.5 opacity-60 tabular-nums">
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span
+          className="hidden sm:inline text-[0.72rem] font-light tracking-[0.06em] body-shadow"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          {secondaryPosts.length} {copy.archiveCountLabel}
+        </span>
+      </div>
+
+      {/* 1. FEATURED ESSAY STAGE */}
       <article
         onMouseLeave={() => setSpotlightId(null)}
-        className="reveal delay-2 pb-10 mb-8 border-b"
-        style={{ borderColor: 'var(--border-subtle)' }}
+        className="reveal delay-2 mb-12"
       >
         <div
           key={spotlightPost.id}
           className="blog-stage-enter grid grid-cols-1 lg:grid-cols-[1.28fr_1fr] gap-7 lg:gap-12 items-center"
         >
-          {/* Large 16:9 Featured Cover */}
           <a
             href={spotlightHref}
             onClick={(e) => {
@@ -142,7 +190,6 @@ export function HomeBlogShowcase({
             />
           </a>
 
-          {/* Featured Copy & Primary Action */}
           <div className="min-w-0">
             <div
               className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-4 text-[0.72rem] font-bold uppercase tracking-[0.18em] body-shadow tabular-nums"
@@ -208,64 +255,7 @@ export function HomeBlogShowcase({
         </div>
       </article>
 
-      {/* Quiet Category Underline Filter Tabs */}
-      <div
-        role="group"
-        aria-label={copy.breadcrumbBlog}
-        className="reveal delay-3 flex flex-wrap items-center justify-between gap-4 mb-6"
-      >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory('__all__');
-              setSpotlightId(null);
-            }}
-            aria-pressed={selectedCategory === '__all__'}
-            className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
-              selectedCategory === '__all__' ? 'active' : ''
-            }`}
-          >
-            {copy.allCategories}
-            <span className="ml-1.5 opacity-60 tabular-nums">
-              ({posts.length})
-            </span>
-          </button>
-
-          {categories.map((category) => {
-            const count = sortedPosts.filter((p) => p.category === category).length;
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => {
-                  setSelectedCategory(category);
-                  setSpotlightId(null);
-                }}
-                aria-pressed={active}
-                className={`nav-link-pu bg-transparent border-0 cursor-pointer ${
-                  active ? 'active' : ''
-                }`}
-              >
-                {category}
-                <span className="ml-1.5 opacity-60 tabular-nums">
-                  ({count})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <span
-          className="hidden sm:inline text-[0.72rem] font-light tracking-[0.06em] body-shadow"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {secondaryPosts.length} {copy.archiveCountLabel}
-        </span>
-      </div>
-
-      {/* 2. FIVE SECONDARY ESSAYS BELOW (Interactive hover/focus spotlight + real links) */}
+      {/* 2. SECONDARY ESSAYS BELOW */}
       <div className={`reveal delay-3 grid ${gridColsClass} gap-6 lg:gap-5`}>
         {secondaryPosts.map((post, idx) => {
           const href = getPostPath(post.id);

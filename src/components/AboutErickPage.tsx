@@ -11,24 +11,17 @@ interface AboutErickPageProps {
   copy: LocalizedContent;
   onGoHome: () => void;
   onGoBlog: () => void;
-  onGoEditorial: () => void;
-  onGoBook: () => void;
-  onGoCommunity: () => void;
 }
 
 /**
- * Dedicated author page (/sobre-erick/) sharing the site's exact minimal
- * editorial aesthetic: Lato typography, animated universe backdrop, soft
- * text-layer shadows, and clean portrait frame ready for a future photo.
+ * Dedicated author page (/sobre-erick/) with Bold+Italic display typography
+ * and spacious editorial layout without horizontal cutting lines.
  */
 export function AboutErickPage({
   theme,
   copy,
   onGoHome,
   onGoBlog,
-  onGoEditorial,
-  onGoBook,
-  onGoCommunity,
 }: AboutErickPageProps) {
   const page = copy.pages.aboutErick;
 
@@ -55,236 +48,144 @@ export function AboutErickPage({
             /
           </span>
           <span aria-current="page" style={{ color: 'var(--text-primary)' }}>
-            {copy.nav.aboutErick}
+            {page.breadcrumbLabel}
           </span>
         </nav>
 
-        {/* 1. Editorial Hero */}
-        <header
-          className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-12 lg:gap-16 items-center text-center lg:text-left pb-16 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        {/* Hero */}
+        <header className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-12 lg:gap-16 items-center text-center lg:text-left mb-16 sm:mb-24">
           <div>
             <AuthorIsotipoFrame theme={theme} alt={page.portraitAlt} />
-            <p
-              className="mt-4 text-center text-[0.72rem] font-light tracking-[0.06em] body-shadow"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {page.portraitNote}
-            </p>
           </div>
 
           <div>
             <span className="eyebrow mb-4">{page.eyebrow}</span>
             <h1
-              className="title-shadow text-[clamp(2.6rem,5.8vw,4.8rem)] font-black leading-[1.04] tracking-[-0.03em] mb-4"
+              className="title-shadow text-[clamp(2.45rem,5.4vw,4.35rem)] font-black leading-[1.06] tracking-[-0.03em] mb-4"
               style={{ color: 'var(--text-primary)' }}
             >
               {page.titleStart}
               <span className="accent-it">{page.titleAccent}</span>
             </h1>
             <p
-              className="body-shadow text-[0.8rem] font-bold uppercase tracking-[0.18em] mb-6"
+              className="body-shadow text-[0.82rem] font-bold uppercase tracking-[0.18em] mb-6"
               style={{ color: 'var(--text-secondary)' }}
-            >
-              {page.role}
-            </p>
-            <p
-              className="body-shadow text-[clamp(1.06rem,1.8vw,1.28rem)] font-light leading-[1.72] max-w-[620px] mx-auto lg:mx-0 mb-8"
-              style={{ color: 'var(--text-body)' }}
             >
               {page.subtitle}
             </p>
-            <div className="flex flex-wrap gap-3.5 items-center justify-center lg:justify-start">
-              <a
-                href={SITE_DATA.links.amazonAuthor}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pu btn-pu-primary btn-pu-sm"
-              >
-                {copy.author.ctaAuthor}
-              </a>
-              <a
-                href="https://www.ericknavarrete.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pu btn-pu-ghost btn-pu-sm"
-              >
-                {copy.author.ctaSite}
-              </a>
-            </div>
+            <p
+              className="body-shadow text-[clamp(1.06rem,1.8vw,1.26rem)] font-light leading-[1.72] max-w-[640px] mx-auto lg:mx-0"
+              style={{ color: 'var(--text-body)' }}
+            >
+              {page.intro}
+            </p>
           </div>
         </header>
 
-        {/* 2. Trajectory (Editable [...] sections) */}
-        <section
-          className="py-16 sm:py-20 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.trajectoryEyebrow}</span>
-          <h2
-            className="title-shadow text-[clamp(1.9rem,3.8vw,3.1rem)] font-black tracking-[-0.025em] leading-[1.1] mb-12 max-w-[740px]"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {page.trajectoryTitle}
-          </h2>
-
-          <div
-            className="border-t"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
-            {page.trajectory.map((item, idx) => (
-              <div
-                key={idx}
-                className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-4 md:gap-10 py-9 border-b"
-                style={{ borderColor: 'var(--border-subtle)' }}
+        {/* Story Sections */}
+        <section className="space-y-16 sm:space-y-20 mb-20">
+          {page.sections.map((section, idx) => (
+            <article
+              key={idx}
+              className="grid grid-cols-1 md:grid-cols-[110px_1fr] gap-4 md:gap-10 items-start"
+            >
+              <span
+                className="body-shadow text-[0.95rem] font-light italic tracking-[0.18em] pt-2 tabular-nums opacity-70"
+                style={{ color: 'var(--text-secondary)' }}
               >
-                <span
-                  className="body-shadow text-[0.74rem] font-bold uppercase tracking-[0.2em] pt-1 tabular-nums"
-                  style={{ color: 'var(--text-secondary)' }}
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <div className="max-w-[760px]">
+                <h2
+                  className="title-shadow text-[clamp(1.7rem,3.2vw,2.45rem)] font-black tracking-[-0.025em] leading-[1.12] mb-6"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  {String(idx + 1).padStart(2, '0')} · {item.period}
-                </span>
-                <div>
-                  <h3
-                    className="title-shadow text-[clamp(1.25rem,2.2vw,1.65rem)] font-bold tracking-[-0.015em] mb-3"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {item.heading}
-                  </h3>
-                  <p
-                    className="body-shadow text-[1.03rem] font-light leading-[1.8] max-w-[660px]"
-                    style={{ color: 'var(--text-body)' }}
-                  >
-                    {item.body}
-                  </p>
+                  {section.headingStart}
+                  <span className="accent-it">{section.headingAccent}</span>
+                </h2>
+                <div className="space-y-4">
+                  {section.paragraphs.map((p, pIdx) => (
+                    <p
+                      key={pIdx}
+                      className="body-shadow text-[1.06rem] sm:text-[1.12rem] font-light leading-[1.82]"
+                      style={{ color: 'var(--text-body)' }}
+                    >
+                      {p}
+                    </p>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+            </article>
+          ))}
         </section>
 
-        {/* 3. Writing Philosophy & Blog CTA */}
-        <section
-          className="py-16 sm:py-20 border-b max-w-[820px]"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.philosophyEyebrow}</span>
+        {/* Closing invitation + Signature */}
+        <section className="max-w-[820px]">
           <h2
-            className="title-shadow text-[clamp(1.9rem,3.8vw,3.1rem)] font-black tracking-[-0.025em] leading-[1.1] mb-7"
+            className="title-shadow text-[clamp(1.85rem,3.6vw,2.85rem)] font-black tracking-[-0.025em] leading-[1.12] mb-5"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.philosophyTitle}
-          </h2>
-          <div className="space-y-5 mb-8">
-            {page.philosophyParagraphs.map((p, idx) => (
-              <p
-                key={idx}
-                className="body-shadow text-[1.06rem] sm:text-[1.12rem] font-light leading-[1.82]"
-                style={{ color: 'var(--text-body)' }}
-              >
-                {p}
-              </p>
-            ))}
-          </div>
-          <blockquote
-            className="my-10 py-7 border-y text-[clamp(1.25rem,2.4vw,1.65rem)] italic font-light leading-[1.52] title-shadow"
-            style={{
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            “{page.philosophyQuote}”
-          </blockquote>
-          <a
-            href="/blog/"
-            onClick={(e) => {
-              e.preventDefault();
-              onGoBlog();
-            }}
-            className="btn-pu btn-pu-primary btn-pu-sm"
-          >
-            <span>{page.ctaBlog}</span>
-          </a>
-        </section>
-
-        {/* 4. Featured TikTok Block */}
-        <section
-          className="py-16 sm:py-20 border-b text-center max-w-[820px] mx-auto"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-5">{page.tiktokEyebrow}</span>
-          <h2
-            className="title-shadow text-[clamp(2rem,4.6vw,3.6rem)] font-black tracking-[-0.03em] leading-[1.08] mb-6"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {page.tiktokTitleStart}
-            <span className="accent-it">{page.tiktokTitleAccent}</span>
+            {page.closingHeadingStart}
+            <span className="accent-it">{page.closingHeadingAccent}</span>
           </h2>
           <p
-            className="body-shadow text-[clamp(1.02rem,1.7vw,1.2rem)] font-light leading-[1.75] mb-9 max-w-[650px] mx-auto"
+            className="body-shadow text-[1.08rem] sm:text-[1.16rem] font-light leading-[1.78] mb-9"
             style={{ color: 'var(--text-body)' }}
           >
-            {page.tiktokCopy}
+            {page.closingCopy}
           </p>
-          <a
-            href={SITE_DATA.links.tiktok}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-pu btn-pu-ghost"
-          >
-            {page.tiktokCta}
-          </a>
-        </section>
 
-        {/* Cross-navigation links */}
-        <div className="pt-14 flex flex-wrap items-center justify-between gap-4">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onGoHome();
-            }}
-            className="btn-pu btn-pu-ghost btn-pu-sm"
-          >
-            <ArrowLeft size={14} strokeWidth={1.8} />
-            <span>{copy.blog.backToHome}</span>
-          </a>
-
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4 mb-16">
             <a
-              href="/sobre-percepcion/"
-              onClick={(e) => {
-                e.preventDefault();
-                onGoEditorial();
-              }}
-              className="btn-pu btn-pu-ghost btn-pu-sm"
+              href={SITE_DATA.links.tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-pu btn-pu-primary"
             >
-              {page.linkEditorial}
+              <span>{page.ctaPrimary}</span>
+              <ArrowRight size={15} strokeWidth={2} />
             </a>
             <a
-              href="/libros/la-clave-de-la-vibracion/"
+              href="/blog/"
               onClick={(e) => {
                 e.preventDefault();
-                onGoBook();
+                onGoBlog();
               }}
-              className="btn-pu btn-pu-ghost btn-pu-sm"
+              className="btn-pu btn-pu-ghost"
             >
-              {page.linkBook}
-            </a>
-            <a
-              href="/comunidad/"
-              onClick={(e) => {
-                e.preventDefault();
-                onGoCommunity();
-              }}
-              className="btn-pu btn-pu-primary btn-pu-sm"
-            >
-              <span>{page.linkCommunity.replace(' →', '')}</span>
-              <ArrowRight size={14} strokeWidth={2} />
+              {page.ctaSecondary}
             </a>
           </div>
-        </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2">
+            <div>
+              <p
+                className="title-shadow text-[1.5rem] font-black tracking-[-0.02em] mb-1"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {page.signatureName}
+              </p>
+              <p
+                className="body-shadow text-[0.9rem] font-light"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {page.signatureRole}
+              </p>
+            </div>
+
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onGoHome();
+              }}
+              className="btn-pu btn-pu-ghost btn-pu-sm self-start sm:self-auto"
+            >
+              <ArrowLeft size={14} strokeWidth={1.8} />
+              <span>{copy.blog.backToHome}</span>
+            </a>
+          </div>
+        </section>
       </div>
     </main>
   );

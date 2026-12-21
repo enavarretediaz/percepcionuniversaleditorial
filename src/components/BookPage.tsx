@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BookCover3D } from './BookCover3D';
 import {
   type LocalizedContent,
@@ -10,19 +10,19 @@ interface BookPageProps {
   theme: ThemeMode;
   copy: LocalizedContent;
   onGoHome: () => void;
-  onGoAuthor: () => void;
+  onGoWorks: () => void;
 }
 
 /**
- * Dedicated SEO-optimized landing page for La clave de la vibración
- * (/libros/la-clave-de-la-vibracion/) reusing BookCover3D and pairing full
- * synopsis, reader profile, and six thematic axes with zero heavy boxes.
+ * Dedicated landing page for La clave de la vibración
+ * (/obras/la-clave-de-la-vibracion/) reusing BookCover3D with
+ * Bold+Italic typography and spacious breathing room (no cutting lines).
  */
 export function BookPage({
   theme,
   copy,
   onGoHome,
-  onGoAuthor,
+  onGoWorks,
 }: BookPageProps) {
   const page = copy.pages.bookLanding;
 
@@ -48,16 +48,26 @@ export function BookPage({
           <span aria-hidden="true" className="opacity-45">
             /
           </span>
+          <a
+            href="/obras/"
+            onClick={(e) => {
+              e.preventDefault();
+              onGoWorks();
+            }}
+            className="footer-link-pu"
+          >
+            {page.breadcrumbWorks}
+          </a>
+          <span aria-hidden="true" className="opacity-45">
+            /
+          </span>
           <span aria-current="page" style={{ color: 'var(--text-primary)' }}>
-            {copy.nav.bookFull}
+            {page.titlePlain}
           </span>
         </nav>
 
         {/* Hero with reused interactive 3D cover */}
-        <header
-          className="grid grid-cols-1 lg:grid-cols-[345px_1fr] gap-12 lg:gap-16 items-center text-center lg:text-left pb-16 sm:pb-20 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <header className="grid grid-cols-1 lg:grid-cols-[345px_1fr] gap-12 lg:gap-16 items-center text-center lg:text-left mb-20 sm:mb-24">
           <div>
             <BookCover3D
               theme={theme}
@@ -87,7 +97,7 @@ export function BookPage({
               className="body-shadow text-[clamp(1.06rem,1.7vw,1.24rem)] font-light leading-[1.72] max-w-[600px] mx-auto lg:mx-0 mb-9"
               style={{ color: 'var(--text-body)' }}
             >
-              {page.lead}
+              {page.intro}
             </p>
             <div className="flex flex-wrap gap-3.5 items-center justify-center lg:justify-start">
               <a
@@ -96,36 +106,24 @@ export function BookPage({
                 rel="noopener noreferrer"
                 className="btn-pu btn-pu-primary"
               >
-                {page.ctaBuy}
-              </a>
-              <a
-                href="/sobre-erick/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onGoAuthor();
-                }}
-                className="btn-pu btn-pu-ghost"
-              >
-                {page.ctaAuthor}
+                <span>{page.ctaBuy}</span>
+                <ArrowRight size={15} strokeWidth={2} />
               </a>
             </div>
           </div>
         </header>
 
-        {/* Full Synopsis & Core Thesis */}
-        <section
-          className="py-16 sm:py-20 border-b max-w-[820px]"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.synopsisEyebrow}</span>
+        {/* Más allá del concepto de vibración */}
+        <section className="mb-20 sm:mb-24 max-w-[820px]">
           <h2
             className="title-shadow text-[clamp(1.9rem,3.8vw,3rem)] font-black tracking-[-0.025em] leading-[1.1] mb-8"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.synopsisTitle}
+            {page.beyondTitleStart}
+            <span className="accent-it">{page.beyondTitleAccent}</span>
           </h2>
           <div className="space-y-5">
-            {page.synopsisParagraphs.map((p, idx) => (
+            {page.beyondParagraphs.map((p, idx) => (
               <p
                 key={idx}
                 className="body-shadow text-[1.06rem] sm:text-[1.13rem] font-light leading-[1.84]"
@@ -135,83 +133,29 @@ export function BookPage({
               </p>
             ))}
           </div>
-          <blockquote
-            className="mt-11 py-8 border-y text-[clamp(1.3rem,2.5vw,1.75rem)] italic font-light leading-[1.48] title-shadow"
-            style={{
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            “{page.synopsisQuote}”
-          </blockquote>
         </section>
 
-        {/* Who this book is for */}
-        <section
-          className="py-16 sm:py-20 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.forWhoEyebrow}</span>
-          <h2
-            className="title-shadow text-[clamp(1.9rem,3.6vw,2.85rem)] font-black tracking-[-0.025em] leading-[1.1] mb-10 max-w-[720px]"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {page.forWhoTitle}
-          </h2>
-
-          <ul
-            className="list-none border-t max-w-[820px]"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
-            {page.forWhoItems.map((item, idx) => (
-              <li
-                key={idx}
-                className="flex items-baseline gap-6 py-6 border-b text-[1.06rem] sm:text-[1.12rem] font-light leading-[1.7] body-shadow"
-                style={{
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-body)',
-                }}
-              >
-                <span
-                  className="text-[0.74rem] font-bold tracking-[0.2em] shrink-0 tabular-nums"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* What you will find inside */}
-        <section
-          className="py-16 sm:py-20 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="eyebrow mb-4">{page.insideEyebrow}</span>
+        {/* Qué encontrarás en estas páginas (aire y tipografía, sin líneas divisorias) */}
+        <section className="mb-20 sm:mb-24">
           <h2
             className="title-shadow text-[clamp(1.9rem,3.6vw,2.85rem)] font-black tracking-[-0.025em] leading-[1.1] mb-12 max-w-[720px]"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.insideTitle}
+            {page.insideTitleStart}
+            <span className="accent-it">{page.insideTitleAccent}</span>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-14 gap-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-14 gap-y-12">
             {page.insideItems.map((item) => (
-              <div
-                key={item.num}
-                className="pt-6 border-t"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
+              <div key={item.num}>
                 <span
-                  className="body-shadow block text-[0.72rem] font-bold tracking-[0.22em] mb-3 tabular-nums"
+                  className="body-shadow block text-[0.95rem] font-light italic tracking-[0.2em] mb-2.5 tabular-nums opacity-70"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   {item.num}
                 </span>
                 <h3
-                  className="title-shadow text-[1.28rem] font-bold tracking-[-0.015em] mb-2.5"
+                  className="title-shadow text-[1.32rem] font-bold tracking-[-0.015em] mb-2.5"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {item.title}
@@ -227,13 +171,14 @@ export function BookPage({
           </div>
         </section>
 
-        {/* Closing Purchase CTA */}
-        <section className="pt-16 text-center max-w-[740px] mx-auto">
+        {/* Una invitación a mirar hacia dentro */}
+        <section className="pt-4 text-center max-w-[760px] mx-auto">
           <h2
             className="title-shadow text-[clamp(2rem,4.4vw,3.3rem)] font-black tracking-[-0.03em] leading-[1.08] mb-5"
             style={{ color: 'var(--text-primary)' }}
           >
-            {page.closingTitle}
+            {page.closingTitleStart}
+            <span className="accent-it">{page.closingTitleAccent}</span>
           </h2>
           <p
             className="body-shadow text-[1.06rem] sm:text-[1.15rem] font-light leading-[1.72] mb-9"
@@ -248,7 +193,8 @@ export function BookPage({
               rel="noopener noreferrer"
               className="btn-pu btn-pu-primary"
             >
-              {page.closingCta}
+              <span>{page.closingCta}</span>
+              <ArrowRight size={15} strokeWidth={2} />
             </a>
             <a
               href="/"

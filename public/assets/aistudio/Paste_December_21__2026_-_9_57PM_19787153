@@ -1,0 +1,313 @@
+Actualiza los copys y la estructura de páginas del proyecto **Percepción Universal** (`percepcionuniversal.com`) utilizando **EXACTAMENTE** los textos que te entrego a continuación.
+
+### REGLAS ESTRICTAS
+1. **NO modifiques, resumas, reescribas ni "mejores" ninguno de los copys.** Respeta cada título, subtítulo, párrafo, eyebrow, lista, botón y CTA de forma literal.
+2. **NO rompas el diseño visual existente** (fondo espacial negro `#050507`, sin textura/ruido, tipografía `Lato`, universo fijo con parallax en `<canvas>`, header simétrico, animaciones lentas, transiciones entre pantallas, lector lateral y portada 3D de *La clave de la vibración*).
+3. **Actualiza las rutas / páginas interiores y el sitemap** para incluir todas las nuevas secciones, manteniendo el pre-rendering / SSG intacto para que `npm run build` y `scripts/prerender.mjs` sigan generando el HTML estático de cada ruta en `dist/` y el `sitemap.xml` actualizado.
+4. En el **Header**, respeta el menú principal: `Inicio`, `Explorar`, `Blog`, `Sobre Erick` (con desplegable: `El Proyecto`) y `Comunidad`, además del selector `ES | EN`.
+5. Donde haya marcadores pendientes (`Todavía no definido`, `Lorem ipsum`, `(Pages)` o el enlace del experimento), déjalos tal cual o respeta la estructura visual sin inventar copys nuevos.
+
+---
+
+### A. HOME (`/`)
+
+- **Meta Title:** `Percepción Universal — Percepción, consciencia y responsabilidad`
+
+#### 1. Header y Navegación
+- Logo / Marca: `Percepción Universal`
+- Menú principal:
+  - `Inicio`
+  - `Explorar`
+  - `Blog`
+  - `Sobre Erick` (desplegable: `El Proyecto`)
+  - `Comunidad`
+- Selector de idioma: `ES | EN`
+- Navegación lateral / Secciones: `Inicio · Propósito · Pilares · `
+
+#### 2. Hero
+- Eyebrow: `Percepción Universal`
+- H1: `La realidad que vemos es solo un reflejo de nuestro estado de consciencia.`
+- Subtítulo: `Una exploración de la consciencia, la percepción y las ideas que nos ayudan a comprender nuestra existencia.`
+- CTA: `Explorar contenido.`
+- Botón secundario: `Conoce el proyecto`
+- Indicador: `Scroll`
+
+#### 3. El propósito
+- Eyebrow: `El Propósito`
+- Título (H2): `La observación propia y de nuestra realidad`
+- Copy:
+  `Vivimos interpretando lo que creemos que vemos del mundo. Lo hacemos a través de nuestros pensamientos, experiencias, emociones, creencias y expectativas. Pero pocas veces nos detenemos a observar cómo construimos esa interpretación.`
+  `Percepción Universal nace de esa curiosidad: explorar los mecanismos que condicionan nuestra experiencia, cuestionar aquello que damos por sentado y descubrir nuevas formas de comprendernos a nosotros mismos y al universo que habitamos.`
+  `No se trata de encontrar respuestas definitivas, sino de aprender a formular mejores preguntas.`
+- CTA secundario: `Explora el manifiesto completo.` (enlace hacia la página **El Proyecto**)
+
+#### 4. El camino del despertar
+- H1 (o H2 principal de sección manteniendo un único `<h1>` por página para SEO): `Tres dimensiones de un mismo camino.`
+- Copy:
+  `El camino del despertar comienza cuando dejamos de dar por sentada nuestra manera de ver el mundo. A través de la percepción, aprendemos a reconocer nuestros propios filtros, que condicionan la manera en la que experimentamos la vida. A través de la consciencia, exploramos aquello que somos más allá de nuestras identificaciones. Y a través de la responsabilidad, llevamos esa comprensión a nuestra manera de vivir.`
+  `Tres dimensiones que se complementan en una misma búsqueda: conocernos, comprendernos y transformar nuestra relación con nosotros mismos y con el universo que habitamos.`
+
+**[Cambio de pantalla — El camino del despertar]**
+
+- **01_Percepción.**
+  - Eyebrow: `Percepción`
+  - Título (H2): `Descubrir desde dónde estoy observando.`
+  - Copy: `Nuestra percepción está condicionada por pensamientos, creencias, emociones y experiencias. Explorarla nos permite reconocer los filtros a través de los cuales interpretamos el mundo y a nosotros mismos.`
+  - TEMAS: `Autopercepción, realidad, creencias, psicología, ego y sesgos cognitivos.`
+  - CTA Secundario: `Explorar la percepción` (enlace a `/percepcion`)
+
+- **02_Consciencia.**
+  - Eyebrow: `Consciencia`
+  - Título (H2): `Explorar quién está observando todo.`
+  - Copy: `Una exploración de la mente y la consciencia más allá de nuestras identificaciones habituales. ¿Somos nuestros pensamientos, nuestra historia o aquello que observa toda nuestra experiencia?`
+  - TEMAS: `Observador, presencia, ego, atención, identidad e introspección.`
+  - CTA Secundario: `Explorar la consciencia.` (enlace a `/consciencia`)
+
+- **03_Responsabilidad.**
+  - Eyebrow: `Responsabilidad`
+  - Título (H2): `Hacernos cargo de lo que comprendemos.`
+  - Copy: `La consciencia implica una responsabilidad sobre nuestra manera de vivir. No basta con comprender conceptos o reconocer nuestros patrones: necesitamos integrarlos, cuestionar nuestras acciones y asumir un papel activo en nuestra propia transformación.`
+  - TEMAS: `Coherencia, integración, responsabilidad personal, desapego, relaciones y transformación.`
+  - CTA Secundario: `Explorar la responsabilidad.` (enlace a `/responsabilidad`)
+
+#### 5. Pilar 03 — Experimento interactivo
+- Título (H2): `Todavía no definido`
+- Copy: `todavía no definido.`
+
+#### 6. Archivo / Bitácora (Blog)
+- Eyebrow: `Blog`
+- Título (H2): `Ideas que invitan a mirar de otra manera.`
+- Bajada: `Ensayos, reflexiones e investigaciones sobre aquello que nos rodea y aquello que sucede dentro de nosotros. Un espacio para profundizar, conectar conceptos y descubrir perspectivas que quizás nunca nos habíamos planteado.`
+- Enlace: `Ver todos los ensayos` (enlace a `/blog`)
+- Filtros: `Todos (6) | Espiritualidad (2) | Consciencia (2) | Percepción (2)`
+- **Ensayo Destacado:**
+  - Etiqueta: `Destacado · Espiritualidad · 20 dic 2026 · 6 min`
+  - Título: `¿Experimentamos la realidad o la interpretamos?`
+  - Extracto: `Lorem ipsum`
+  - Botón: `Leer más`
+- **Listado de Ensayos:**
+  1. `Consciencia · 02 · 5 min` — `El silencio como herramienta para escuchar lo que ya piensas`
+  2. `Consciencia · 03 · 4 min` — `La atención como recurso escaso en la era del ruido digital`
+  3. `Percepción · 04 · 6 min` — `Memoria selectiva: cómo editamos el pasado sin darnos cuenta`
+  4. `Percepción · 05 · 5 min` — `Por qué dos personas viven el mismo hecho de formas opuestas`
+  5. `Espiritualidad · 06 · 5 min` — `Habitar el presente cuando la mente siempre se adelanta`
+
+#### 7. Obra destacada — La clave de la vibración
+- Eyebrow: `Obra destacada`
+- Título (H2): `La clave de la vibración`
+- Subtítulo: `Conciencia, energía y creación consciente de la realidad`
+- Párrafo 1: `Algunas preguntas necesitan más espacio para desarrollarse. Esta obra reúne exploraciones sobre cómo nuestro estado interno, nuestros pensamientos y nuestra atención influyen en la manera en que experimentamos lo cotidiano.`
+- Párrafo 2: `Lejos de dogmas o promesas instantáneas, el libro propone observación honesta, pensamiento claro y coherencia entre lo que piensas, sientes y haces.`
+- Puntos clave:
+  - `Exploración aterrizada sobre estados internos, hábitos mentales y percepción.`
+  - `La relación cotidiana entre atención, emociones y decisiones.`
+  - `Coherencia práctica más allá de los clichés espirituales.`
+- Botón primario: `Ver en Amazon →`
+- Botón secundario: `Explorar el libro` (enlace a `/obras/la-clave-de-la-vibracion` o la ruta actual del libro)
+
+#### 8. Sobre el autor (Erick Navarrete)
+- Eyebrow: `Sobre el proyecto`
+- Título (H2): `Detrás de cada pregunta hay una búsqueda.`
+- Subtítulo: `Soy Erick, creador de Percepción Universal`
+- Párrafo 1:
+  `Este proyecto nace de una inquietud que atraviesa muchas de mis preguntas: comprender cómo experimentamos la realidad, qué nos condiciona y qué podemos descubrir cuando aprendemos a observar.`
+  `Me interesa conectar ideas de la psicología, la filosofía, la ciencia y la espiritualidad, explorando sus puntos de encuentro sin dejar de cuestionar sus diferencias.`
+  `No busco transmitir una verdad absoluta ni ofrecer respuestas prefabricadas. Quiero compartir reflexiones, investigaciones y perspectivas que nos permitan mirar más allá de lo habitual. Percepción Universal es el espacio donde esa búsqueda toma forma.`
+- Párrafo 2: `Escribo para ordenar esas preguntas en voz alta y convertir ideas sobre consciencia, energía y espiritualidad práctica en textos claros que puedan acompañarte en lo cotidiano.`
+- Enlaces / Botones:
+  - `Sobre Erick →`
+  - `Perfil en Amazon →`
+  - `TikTok →`
+
+#### 9. CTA Principal (Empieza hoy)
+- Eyebrow: `Empieza hoy`
+- Título (H2): `Las ideas no terminan aquí.`
+- Copy: `Algunas reflexiones nacen en un artículo. Otras comienzan con una pregunta, una conversación o una observación cotidiana. Comparto ideas, preguntas y pequeñas exploraciones en diferentes formatos. Si quieres acompañar esta búsqueda, también puedes encontrarme en redes.`
+- Tarjeta / bloque 1:
+  - Eyebrow: `Reflexiones y contenido audiovisual`
+  - Título (H3): `TikTok`
+  - Copy: `Cápsulas breves sobre percepción, atención y preguntas cotidianas.`
+  - CTA: `Abrir TikTok →`
+- Tarjeta / bloque 2:
+  - Eyebrow: `Ideas, imágenes y publicaciones`
+  - Título (H3): `Instagram`
+  - Copy: `Notas visuales, fragmentos de ensayos y apuntes para pensar con calma.`
+  - CTA: `Explora Instagram`
+- Tarjeta / bloque 3:
+  - Eyebrow: `Conversaciones y exploraciones en profundidad`
+  - Título (H3): `Youtube`
+  - Copy: `Desarrollos extensos sobre consciencia, mente y experiencia humana.`
+  - CTA: `Explora Youtube`
+
+#### 12. Comunidad
+- Eyebrow: `Comunidad`
+- Título (H2): `Si estás aquí, quizás también estés transitando el camino del despertar.`
+- Copy: `A mí también me mueve esa búsqueda. Quiero compartir contigo las ideas, reflexiones y descubrimientos que vaya encontrando en el camino. Si te interesa explorar estas preguntas conmigo, déjame tu correo. Quizás tengamos mucho que compartir.`
+- Botón: `Quiero unirme`
+- Enlace secundario: `O cuéntanos qué te interesa en la comunidad →`
+
+#### 13. Footer
+- Marca:
+  - `Percepción Universal`
+  - `Reconocer nuestra percepción. Explorar nuestra consciencia. Asumir la responsabilidad de nuestra transformación.`
+- Columna — Explorar: `(Pages)`
+- Columna — Conectar: `TikTok`, `Amazon Author`, `Unirme a la comunidad`, `contacto@percepcionuniversal.com`
+- Columna — Legal / Técnico: `Política de Privacidad`, `Aviso Legal`
+- Línea inferior: `© 12.026 Percepción Universal. Todos los derechos reservados. · percepcionuniversal.com · Website diseñada por Erick`
+- Acción: `Volver arriba`
+
+---
+
+### B. PÁGINAS INTERIORES (`Percepcion_Universal_Paginas_Interiores_2.docx`)
+
+#### 01. Sobre Percepción Universal (`/el-proyecto`)
+- Eyebrow: `El origen del proyecto`
+- H1: `Percepción Universal. Una forma de comprender la existencia.`
+- Subtítulo: `Una exploración de cómo nos percibimos a nosotros mismos, cómo interpretamos el universo que nos rodea y cómo podemos vivir desde una mayor consciencia.`
+- **¿Qué es Percepción Universal?**
+  - `Percepción Universal nace de la inquietud por comprender nuestra propia existencia.`
+  - `Habitamos una realidad que interpretamos constantemente a través de nuestros pensamientos, emociones, creencias y experiencias. Sin embargo, pocas veces nos detenemos a cuestionar desde dónde estamos observando todo aquello que nos sucede.`
+  - `¿Qué podemos descubrir sobre nosotros mismos cuando empezamos a observar nuestra realidad desde otra perspectiva?`
+  - `Esta pregunta es el punto de partida de Percepción Universal.`
+  - `Un espacio donde la filosofía, la psicología y la espiritualidad se encuentran para explorar la naturaleza de nuestra experiencia.`
+- **El despertar como camino**
+  - `Entiendo el despertar como un proceso de reconocimiento, exploración y transformación.`
+  - `Comienza cuando comprendemos que nuestra percepción no es necesariamente la realidad absoluta. Continúa cuando exploramos la naturaleza de nuestra consciencia, más allá de aquello que creemos ser. Y adquiere sentido cuando asumimos la responsabilidad de vivir desde esa comprensión.`
+  - `No es un destino al que llegar. Es una manera de transitar la existencia.`
+- **Los fundamentos de Percepción Universal**
+  - `01 / Percepción` — `Reconocer desde dónde observamos el mundo y a nosotros mismos.`
+  - `02 / Consciencia` — `Explorar aquello que somos más allá de nuestros pensamientos, nuestra historia y nuestra identidad.`
+  - `03 / Responsabilidad` — `Hacernos cargo de lo que comprendemos y convertirlo en una experiencia vivida.`
+- **Una búsqueda compartida**
+  - `Percepción Universal no pretende establecer una verdad absoluta ni definir cómo debe ser el camino espiritual de cada persona.`
+  - `Es la expresión de mi propia búsqueda, de las preguntas que me acompañan y de las comprensiones que voy integrando a lo largo de mi existencia.`
+  - `Si algo de lo que encuentras aquí resuena contigo, quizás tengamos algunas preguntas en común.`
+- CTA principal: `Explorar el camino del despertar.`
+- CTA secundario: `Conocer al creador.`
+
+#### 02. Sobre Erick (`/sobre-erick`)
+- Eyebrow: `Detrás de Percepción Universal`
+- H1: `Soy Erick. También estoy aprendiendo a despertar.`
+- Subtítulo: `Autor y creador de Percepción Universal.`
+- Intro: `Me mueve la curiosidad por comprender quiénes somos, qué significa estar vivos y qué podemos descubrir cuando comenzamos a observar nuestra existencia desde la consciencia.`
+- **Una búsqueda personal**
+  - `Percepción Universal es la expresión de mi propia exploración interior.`
+  - `Me interesa comprender la relación entre nuestra consciencia y la realidad que experimentamos, cuestionar las creencias que condicionan nuestra percepción y descubrir qué existe más allá de la identidad que hemos construido.`
+  - `Entiendo la existencia como una oportunidad de aprendizaje. Cada experiencia, cada vínculo y cada pregunta puede convertirse en una posibilidad de conocernos un poco más.`
+- **El universo como espacio de aprendizaje**
+  - `Me gusta contemplar el universo como una escuela para la consciencia.`
+  - `Desde esta perspectiva, la vida no es únicamente una sucesión de acontecimientos externos. También es una oportunidad para observar lo que esos acontecimientos despiertan en nosotros, reconocer nuestros patrones y comprender nuestra relación con todo aquello que nos rodea.`
+  - `Esta es una de las perspectivas que atraviesa mi manera de escribir, reflexionar y experimentar la espiritualidad.`
+- **Compartir lo que voy comprendiendo**
+  - `Escribo porque poner en palabras lo que experimento me permite observarlo desde otra perspectiva.`
+  - `A través de mis libros, ensayos y vídeos comparto las ideas que me acompañan, las preguntas que todavía no puedo responder y las comprensiones que intento llevar a mi vida cotidiana.`
+  - `No comparto desde un lugar de llegada, sino desde un lugar de búsqueda.`
+  - `Percepción Universal es la casa de todo ese proceso.`
+- **Quizás estemos transitando preguntas similares**
+  - `Si algo de lo que comparto encuentra un lugar dentro de ti, te invito a seguir explorando conmigo.`
+- CTA principal: `Encontrarme en TikTok.`
+- CTA secundario: `Explorar mis publicaciones.`
+- Firma: `Erick` / `Creador de Percepción Universal.`
+
+#### 03. Percepción (`/percepcion`)
+- Eyebrow: `01 / El camino del despertar`
+- H1: `Descubrir desde dónde estoy observando.`
+- Subtítulo: `La manera en que percibimos el mundo también nos revela algo sobre nosotros mismos.`
+- **La percepción como espejo:** `Cada persona experimenta la realidad desde un lugar diferente. Nuestra historia, nuestras creencias, nuestros pensamientos y nuestro estado interior intervienen en la manera en que interpretamos aquello que nos rodea. Lo que observamos no solo nos habla del mundo exterior. También puede mostrarnos aquello que habita en nuestro interior. Comprender esta relación es el primer paso del camino.`
+- **Cuestionar aquello que creemos ver:** `¿Cuánto de lo que percibes pertenece a lo que está sucediendo y cuánto a la interpretación que construyes sobre ello? Reconocer nuestros filtros nos permite dejar de confundir nuestra perspectiva con una verdad absoluta y comenzar a observar con mayor apertura. No se trata de negar la realidad, sino de comprender nuestra participación en la experiencia que tenemos de ella.`
+- **Observar para conocernos:** `Aquello que nos incomoda, aquello que admiramos, aquello que rechazamos y aquello que buscamos constantemente puede convertirse en una oportunidad de exploración interior. La percepción se transforma así en una herramienta de autoconocimiento.`
+- **Explora tu percepción:** `Ensayos, reflexiones y experiencias para comprender cómo interpretamos el mundo y a nosotros mismos.`
+  - Temas: `Autopercepción, realidad, creencias, psicología, proyección, ego y sesgos cognitivos.`
+  - CTA: `Explorar publicaciones sobre percepción.`
+- **Siguiente dimensión / Consciencia:** `Si puedo observar mi propia percepción, ¿quién es aquel que está observando?`
+  - CTA: `Continuar hacia la consciencia.`
+
+#### 04. Consciencia (`/consciencia`)
+- Eyebrow: `02 / El camino del despertar`
+- H1: `Explorar quién está observando todo.`
+- Subtítulo: `Más allá de nuestros pensamientos, emociones, recuerdos e identidades, permanece la pregunta sobre quién está experimentando todo aquello que somos capaces de observar.`
+- **¿Quién soy más allá de lo que creo ser?:** `A lo largo de nuestra existencia construimos una identidad. Nos definimos a través de nuestro nombre, nuestra historia, nuestros vínculos, nuestros logros y las experiencias que hemos atravesado. Pero ¿somos únicamente aquello con lo que nos identificamos? Si podemos observar nuestros pensamientos, reconocer nuestras emociones y cuestionar nuestra propia identidad, quizás exista una dimensión de nuestra experiencia que merece ser explorada.`
+- **Más allá del ego:** `Explorar la consciencia no implica rechazar nuestra identidad, sino cuestionar la identificación absoluta con ella. El ego forma parte de nuestra experiencia humana. Sin embargo, cuando dejamos de interpretar toda nuestra existencia exclusivamente desde él, se abre la posibilidad de experimentar una relación diferente con nosotros mismos y con el universo.`
+- **La naturaleza de la consciencia:** `¿Qué es la consciencia? ¿Cuál es su relación con el tiempo, el espacio y la materia? ¿Es una expresión de nuestra existencia individual o forma parte de algo que nos trasciende? Estas preguntas atraviesan la filosofía, la ciencia y las tradiciones espirituales. Explorarlas es también una manera de reconocer los límites de aquello que creemos conocer.`
+- **Explora tu consciencia:** `Reflexiones sobre la naturaleza del ser, la presencia y el misterio de experimentar la existencia.`
+  - Temas: `Observador, presencia, ego, identidad, tiempo, universo y naturaleza de la consciencia.`
+  - CTA: `Explorar publicaciones sobre consciencia.`
+- **Siguiente dimensión / Responsabilidad:** `¿Qué sentido tiene comprender nuestra consciencia si esa comprensión no transforma nuestra manera de vivir?`
+  - CTA: `Continuar hacia la responsabilidad.`
+
+#### 05. Responsabilidad (`/responsabilidad`)
+- Eyebrow: `03 / El camino del despertar`
+- H1: `Hacernos cargo de lo que comprendemos.`
+- Subtítulo: `La comprensión espiritual adquiere sentido cuando comienza a transformar nuestra manera de experimentar la existencia.`
+- **Comprender no es lo mismo que integrar:** `Podemos hablar del desapego mientras seguimos aferrándonos a aquello que tememos perder. Podemos comprender el ego mientras continuamos actuando desde la necesidad de reconocimiento. Podemos conocer el significado de la presencia mientras nuestra mente permanece constantemente en el pasado o en el futuro. El conocimiento espiritual no implica necesariamente una transformación de nuestra consciencia. Para ello necesitamos apropiarnos de lo que comprendemos.`
+- **La responsabilidad de despertar:** `Reconocer nuestros patrones, observar nuestras reacciones y comprender nuestras identificaciones nos permite asumir una responsabilidad sobre nuestra manera de vivir. No significa que podamos controlar todo lo que sucede ni que seamos culpables de cada experiencia que atravesamos. Significa reconocer nuestra capacidad de participar conscientemente en la manera en que respondemos, aprendemos y nos relacionamos con aquello que nos sucede.`
+- **La espiritualidad como experiencia vivida:** `La vida cotidiana es el espacio donde podemos integrar aquello que comprendemos. En nuestros vínculos, nuestras decisiones, nuestros conflictos y nuestra relación con nosotros mismos encontramos oportunidades para practicar la consciencia. El verdadero desafío no es hablar de aquello que hemos comprendido, sino aprender a vivir desde esa comprensión.`
+- **Explora la responsabilidad:** `Reflexiones, ejercicios y prácticas para integrar la consciencia en nuestra experiencia cotidiana.`
+  - Temas: `Coherencia, integración, desapego, vínculos, presencia, responsabilidad personal y transformación.`
+  - CTA: `Explorar publicaciones sobre responsabilidad.`
+- **El camino continúa:** `Cada experiencia nos ofrece una nueva oportunidad para observar, comprender e integrar. El despertar no termina. Se practica.`
+  - CTA: `Volver al camino del despertar.`
+
+#### 06. Blog / Ensayos (`/blog`)
+- Eyebrow: `Biblioteca de Percepción Universal`
+- H1: `Ideas para explorar nuestra existencia.`
+- Subtítulo: `Reflexiones, ensayos y preguntas que nacen de la búsqueda por comprender quiénes somos, cómo experimentamos la realidad y cómo podemos vivir desde una mayor consciencia.`
+- Filtros: `Todas las publicaciones · Percepción · Consciencia · Responsabilidad.`
+- **Últimas publicaciones:** `Ideas que forman parte de una búsqueda en constante evolución.`
+  - CTA: `Continuar leyendo.`
+- **Algunas preguntas merecen seguir acompañándonos:** `Si quieres recibir mis próximas reflexiones y publicaciones, podemos seguir explorando juntos.`
+  - CTA: `Sigamos en contacto.`
+
+#### 07. Obras y publicaciones (`/obras` y `/obras/la-clave-de-la-vibracion`)
+- Eyebrow: `Obras de Erick`
+- H1: `La búsqueda también toma forma en palabras.`
+- Subtítulo: `Hay preguntas que necesitan tiempo, silencio y espacio para ser exploradas. Mis libros reúnen reflexiones y comprensiones que forman parte de mi propio camino, con la intención de compartir nuevas perspectivas sobre nuestra consciencia y nuestra relación con la existencia.`
+- **Obras publicadas:** `Explora los libros que forman parte del universo editorial de Percepción Universal.`
+  - CTA: `Descubrir el libro.`
+  - `Cada obra representa un momento de mi búsqueda. Una forma de observar, comprender y poner en palabras aquello que voy descubriendo.`
+- **Página individual — La clave de la vibración:**
+  - Eyebrow: `Una obra de Erick Navarrete`
+  - H1: `La clave de la vibración`
+  - Subtítulo: `Conciencia, energía y creación consciente de la realidad.`
+  - Intro: `Una exploración de la relación entre nuestro estado interior y la realidad que experimentamos.`
+  - CTA: `Adquirir en Amazon.`
+  - **Más allá del concepto de vibración:**
+    - `¿Qué significa realmente hablar de energía y vibración? ¿Cómo se relacionan estos conceptos con nuestros pensamientos, emociones y experiencias cotidianas?`
+    - `La clave de la vibración propone una mirada espiritual sobre nuestra relación con la realidad, invitándonos a observar nuestros estados internos y reconocer cómo participan en nuestra manera de experimentar la existencia.`
+    - `No se trata de perseguir permanentemente estados positivos, sino de comprendernos con mayor honestidad. y desarrollar una relación más consciente con aquello que sentimos, pensamos y hacemos.`
+  - **Qué encontrarás en estas páginas:**
+    - `Vibración y energía` — `Una exploración de estos conceptos desde la perspectiva espiritual.`
+    - `Consciencia y realidad` — `La relación entre nuestro estado interior y nuestra manera de experimentar el mundo.`
+    - `Pensamientos y emociones` — `Reconocer los patrones internos que acompañan nuestra experiencia.`
+    - `Coherencia` — `Integrar aquello que pensamos, sentimos y hacemos.`
+    - `Transformación consciente` — `Asumir un papel activo en nuestra propia evolución.`
+  - **Una invitación a mirar hacia dentro:** `Quizás comprender nuestra relación con la realidad comience por observar la relación que mantenemos con nosotros mismos.`
+  - CTA: `Comenzar la lectura en Amazon.`
+
+#### 08. Comunidad (`/comunidad`)
+- Eyebrow: `Un espacio de encuentro`
+- H1: `Quizás tengamos mucho que compartir.`
+- Copy: `Si estás aquí, quizás también estés transitando el camino del despertar. Percepción Universal nació como una búsqueda personal, pero me gustaría que también pudiera convertirse en un espacio de encuentro para otras consciencias que están explorando su existencia. Todavía no sé exactamente qué forma tendrá ese espacio. Y me gustaría descubrirlo contigo.`
+- **Construyamos algo juntos:** `Me interesa conocer qué preguntas te acompañan, qué temas te gustaría explorar y de qué manera podríamos compartir nuestras experiencias. Si te apetece formar parte de lo que estamos construyendo, cuéntame un poco sobre ti.`
+  - CTA: `Quiero participar.`
+- **Sigamos en contacto:** `Si prefieres simplemente recibir mis próximas reflexiones, puedes dejarme tu correo. Te escribiré cuando tenga algo que compartir.`
+  - CTA: `Sigamos explorando.`
+- **Encuesta de comunidad:**
+  - `¿Qué te ha traído hasta Percepción Universal?`
+  - `¿Qué preguntas te acompañan en tu búsqueda?`
+  - `¿Qué te gustaría encontrar en este espacio?`
+  - `¿Te gustaría que sigamos en contacto? (correo opcional).`
+
+#### 09. Experimentos y prácticas (`/experimentos`)
+- Eyebrow: `Del conocimiento a la experiencia`
+- H1: `Hay cosas que solo podemos comprender al experimentarlas.`
+- Copy: `La exploración de nuestra percepción y nuestra consciencia no termina en la lectura. Este espacio reúne experiencias, ejercicios y prácticas que invitan a observarnos, cuestionar nuestras interpretaciones e integrar nuevas comprensiones en nuestra vida cotidiana.`
+- **Experimentar la percepción:** `Descubre cómo tu mente interpreta la información que recibe.`
+- **Explorar la consciencia:** `Dedica un momento a observar aquello que sucede dentro de ti.`
+- **Practicar la responsabilidad:** `Lleva lo que comprendes a tus decisiones, tus vínculos y tu manera de vivir.`
+- CTA: `Comenzar una experiencia.`
+
+---
+
+Al terminar, muéstrame la lista de rutas actualizadas en `src/entry-server.tsx` y `scripts/prerender.mjs`, y confírmame que el build de Vite + SSR (`npm run build`) genera sin errores todos los archivos HTML estáticos y el `sitemap.xml`.
+```[cite: 2, 3]

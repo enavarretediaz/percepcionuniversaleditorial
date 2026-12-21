@@ -1,4 +1,9 @@
-import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
+import {
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from 'react';
 import { type ThemeMode } from '../data/siteData';
 
 interface BookCover3DProps {
@@ -7,6 +12,7 @@ interface BookCover3DProps {
   imageSrc: string;
   imageAlt: string;
   href: string;
+  onClick?: (e: ReactMouseEvent<HTMLAnchorElement>) => void;
 }
 
 /**
@@ -20,6 +26,7 @@ export function BookCover3D({
   imageSrc,
   imageAlt,
   href,
+  onClick,
 }: BookCover3DProps) {
   const bookRef = useRef<HTMLAnchorElement | null>(null);
   const [transform, setTransform] = useState(
@@ -45,13 +52,15 @@ export function BookCover3D({
   };
 
   const isDark = theme === 'dark';
+  const isExternal = !onClick && /^https?:\/\//i.test(href);
 
   return (
     <a
       ref={bookRef}
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      onClick={onClick}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
       onPointerMove={handleMouseMove}
       onPointerLeave={handleMouseLeave}
       aria-label={ariaLabel}

@@ -100,6 +100,13 @@
   --dot-idle-bg: rgba(17, 17, 20, 0.22);
   --dot-hover-bg: rgba(17, 17, 20, 0.72);
   --dot-label-bg: rgba(244, 243, 239, 0.94);
+
+  --camino-card-bg: rgba(255, 255, 255, 0.44);
+  --camino-card-hover-bg: rgba(255, 255, 255, 0.78);
+  --camino-card-border: rgba(17, 17, 20, 0.14);
+  --camino-card-hover-border: rgba(17, 17, 20, 0.36);
+  --camino-card-shadow: 0 12px 36px rgba(17, 17, 20, 0.06);
+  --camino-card-hover-shadow: 0 22px 52px rgba(17, 17, 20, 0.13);
 }
 
 .dark {
@@ -186,6 +193,13 @@
   --dot-idle-bg: rgba(255, 255, 255, 0.22);
   --dot-hover-bg: rgba(255, 255, 255, 0.65);
   --dot-label-bg: rgba(12, 12, 16, 0.86);
+
+  --camino-card-bg: rgba(14, 14, 19, 0.56);
+  --camino-card-hover-bg: rgba(22, 22, 29, 0.78);
+  --camino-card-border: rgba(255, 255, 255, 0.12);
+  --camino-card-hover-border: rgba(255, 255, 255, 0.34);
+  --camino-card-shadow: 0 16px 46px rgba(0, 0, 0, 0.5);
+  --camino-card-hover-shadow: 0 24px 64px rgba(255, 255, 255, 0.08), 0 18px 46px rgba(0, 0, 0, 0.72);
 }
 
 @layer base {
@@ -683,6 +697,67 @@
   animation: floatEye 7s ease-in-out infinite;
 }
 
+@keyframes formlessDriftA {
+  0%,
+  100% {
+    transform: translate(-4%, -3%) scale(0.95) rotate(0deg);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate(5%, 4%) scale(1.08) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes formlessDriftB {
+  0%,
+  100% {
+    transform: translate(5%, 3%) scale(1.04) rotate(0deg);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate(-5%, -4%) scale(0.93) rotate(-14deg);
+    opacity: 0.96;
+  }
+}
+
+.formless-aura-a {
+  animation: formlessDriftA 8.5s ease-in-out infinite;
+}
+
+.formless-aura-b {
+  animation: formlessDriftB 11s ease-in-out infinite;
+}
+
+/* Luminous awakening path step cards (#camino) */
+.camino-step-card {
+  position: relative;
+  border-radius: 20px;
+  background: var(--camino-card-bg);
+  border: 1px solid var(--camino-card-border);
+  box-shadow: var(--camino-card-shadow);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  transition:
+    transform 0.45s var(--ease-out),
+    background 0.4s var(--ease-out),
+    border-color 0.4s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
+}
+
+.camino-step-card:hover,
+.camino-step-card:focus-visible {
+  transform: translateY(-6px);
+  background: var(--camino-card-hover-bg);
+  border-color: var(--camino-card-hover-border);
+  box-shadow: var(--camino-card-hover-shadow);
+}
+
+.camino-step-card:hover .camino-step-arrow {
+  transform: translateX(6px);
+  color: var(--text-primary);
+}
+
 .isotipo-img {
   filter: var(--isotipo-drop-shadow);
   transition: filter 0.45s var(--ease-out);
@@ -699,16 +774,14 @@
    BLOG ROW INTERACTION
    ============================================================ */
 .blog-row-pu {
-  border-bottom-color: var(--border-subtle);
+  border-radius: 12px;
   transition:
     padding-left 0.4s var(--ease-out),
-    border-color 0.35s ease,
     background 0.35s ease;
 }
 
 .blog-row-pu:hover {
-  padding-left: 26px;
-  border-bottom-color: var(--blog-hover-border);
+  padding-left: 22px;
   background: var(--blog-hover-bg);
 }
 
@@ -749,9 +822,7 @@
 }
 
 .blog-tile-pu {
-  border-top: 1px solid var(--border-subtle);
   transition:
-    border-color 0.32s var(--ease-out),
     transform 0.35s var(--ease-out),
     opacity 0.32s ease;
 }
@@ -759,7 +830,6 @@
 .blog-tile-pu:hover,
 .blog-tile-pu:focus-within,
 .blog-tile-pu.is-spotlight {
-  border-top-color: var(--text-primary);
   transform: translateY(-4px);
 }
 
@@ -1053,6 +1123,8 @@ footer.screen.in-view::after {
   .orbit-inner,
   .orbit-glow,
   .pu-eye-hero,
+  .formless-aura-a,
+  .formless-aura-b,
   .scroll-line,
   footer.screen::before,
   .back-to-top-btn:hover .back-to-top-icon {
