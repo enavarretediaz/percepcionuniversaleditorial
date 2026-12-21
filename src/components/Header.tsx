@@ -92,11 +92,27 @@ export function Header({
 
   return (
     <header id="site-header" className={`site-header ${scrolled ? 'scrolled' : ''}`}>
-      <div className="mx-auto max-w-[1440px] h-[72px] lg:h-[78px] px-4 sm:px-6 lg:px-[4vw] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4 lg:gap-8">
-        {/* Desktop Left Navigation — balanced symmetrically toward center */}
+      <div className="mx-auto w-full max-w-[1440px] h-[72px] lg:h-[78px] px-5 sm:px-8 lg:px-[4.5vw] flex items-center justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-4 lg:gap-8">
+        {/* Left: Brand Logo */}
+        <div className="flex items-center justify-start min-w-0 shrink-0">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              closeMenus();
+              onGoHome();
+            }}
+            aria-label={copy.meta.homeAriaLabel}
+            className="inline-flex items-center whitespace-nowrap shrink-0 transition-transform duration-300 hover:scale-[1.03] hover:opacity-92"
+          >
+            <HeaderBrandLogo theme={theme} />
+          </a>
+        </div>
+
+        {/* Center: Desktop Navigation Menu */}
         <nav
           aria-label={copy.meta.headerNavLeftAria}
-          className="hidden lg:flex items-center justify-end gap-6 xl:gap-8"
+          className="hidden lg:flex items-center justify-center gap-7 xl:gap-9"
         >
           <a
             href="/blog/"
@@ -110,10 +126,10 @@ export function Header({
             {copy.nav.blog}
           </a>
 
-          {/* Subtle "Sobre" dropdown grouping Sobre Erick + La Editorial */}
+          {/* Subtle "Sobre" dropdown anchored to full header height so card clears the header line */}
           <div
             ref={dropdownRef}
-            className="relative"
+            className="relative h-[72px] lg:h-[78px] flex items-center"
             onMouseEnter={() => setAboutOpen(true)}
             onMouseLeave={() => setAboutOpen(false)}
           >
@@ -122,7 +138,7 @@ export function Header({
               onClick={() => setAboutOpen((prev) => !prev)}
               aria-expanded={aboutOpen}
               aria-haspopup="menu"
-              className={`nav-link-pu bg-transparent border-0 p-0 cursor-pointer inline-flex items-center gap-1.5 ${
+              className={`nav-link-pu bg-transparent border-0 cursor-pointer inline-flex items-center gap-1.5 ${
                 isAboutActive ? 'active' : ''
               }`}
             >
@@ -136,61 +152,62 @@ export function Header({
 
             <div
               role="menu"
-              className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute top-full left-1/2 -translate-x-1/2 pt-2.5 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 aboutOpen
                   ? 'opacity-100 translate-y-0 pointer-events-auto'
                   : 'opacity-0 -translate-y-1.5 pointer-events-none'
               }`}
             >
               <div
-                className="min-w-[196px] py-2 rounded-[10px] border backdrop-blur-xl shadow-2xl"
+                className="min-w-[224px] p-1.5 rounded-[14px] border backdrop-blur-2xl"
                 style={{
-                  background: 'var(--bg-mobile-menu)',
-                  borderColor: 'var(--border-subtle)',
+                  background: 'var(--bg-dropdown)',
+                  borderColor: 'var(--border-strong)',
+                  boxShadow:
+                    theme === 'dark'
+                      ? '0 22px 48px rgba(0, 0, 0, 0.72)'
+                      : '0 18px 40px rgba(17, 17, 20, 0.16)',
                 }}
               >
-                <a
-                  href="/sobre-erick/"
-                  role="menuitem"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    closeMenus();
-                    onNavigateAboutErick();
-                  }}
-                  className="block px-4 py-2.5 text-[0.76rem] font-bold uppercase tracking-[0.14em] transition-colors hover:opacity-100"
-                  style={{
-                    color:
-                      activePage === 'sobre-erick'
-                        ? 'var(--text-primary)'
-                        : 'var(--text-secondary)',
-                    background:
-                      activePage === 'sobre-erick' ? 'var(--bg-surface-alt)' : 'transparent',
-                  }}
-                >
-                  {copy.nav.aboutErick}
-                </a>
-                <a
-                  href="/sobre-percepcion/"
-                  role="menuitem"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    closeMenus();
-                    onNavigateEditorial();
-                  }}
-                  className="block px-4 py-2.5 text-[0.76rem] font-bold uppercase tracking-[0.14em] transition-colors hover:opacity-100"
-                  style={{
-                    color:
-                      activePage === 'sobre-percepcion'
-                        ? 'var(--text-primary)'
-                        : 'var(--text-secondary)',
-                    background:
-                      activePage === 'sobre-percepcion'
-                        ? 'var(--bg-surface-alt)'
-                        : 'transparent',
-                  }}
-                >
-                  {copy.nav.aboutEditorial}
-                </a>
+                {[
+                  {
+                    href: '/sobre-erick/',
+                    label: copy.nav.aboutErick,
+                    active: activePage === 'sobre-erick',
+                    onClick: onNavigateAboutErick,
+                  },
+                  {
+                    href: '/sobre-percepcion/',
+                    label: copy.nav.aboutEditorial,
+                    active: activePage === 'sobre-percepcion',
+                    onClick: onNavigateEditorial,
+                  },
+                ].map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    role="menuitem"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      closeMenus();
+                      item.onClick();
+                    }}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[9px] text-[0.75rem] font-bold uppercase tracking-[0.14em] transition-colors duration-200 hover:bg-[var(--bg-surface-alt)] no-underline whitespace-nowrap"
+                    style={{
+                      color: item.active ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      background: item.active ? 'var(--bg-surface-alt)' : 'transparent',
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    {item.active && (
+                      <span
+                        aria-hidden="true"
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ background: 'var(--text-primary)' }}
+                      />
+                    )}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -208,26 +225,10 @@ export function Header({
           </a>
         </nav>
 
-        {/* Center Brand Logo */}
-        <div className="flex items-center justify-center shrink-0">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              closeMenus();
-              onGoHome();
-            }}
-            aria-label={copy.meta.homeAriaLabel}
-            className="inline-flex items-center whitespace-nowrap shrink-0 transition-transform duration-300 hover:scale-[1.03] hover:opacity-92"
-          >
-            <HeaderBrandLogo theme={theme} />
-          </a>
-        </div>
-
-        {/* Desktop Right Controls & CTA — anchored symmetrically toward center */}
+        {/* Right: Switches & Primary CTA */}
         <nav
           aria-label={copy.meta.headerNavRightAria}
-          className="hidden lg:flex items-center justify-start gap-3"
+          className="hidden lg:flex items-center justify-end gap-2.5 min-w-0"
         >
           {/* Language Switch ES | EN */}
           <div
@@ -280,7 +281,7 @@ export function Header({
               closeMenus();
               onNavigateCommunity();
             }}
-            className="btn-pu btn-pu-primary btn-pu-sm ml-1"
+            className="btn-pu btn-pu-primary btn-pu-sm ml-0.5"
           >
             {copy.nav.community}
           </a>
@@ -345,9 +346,9 @@ export function Header({
 
       {/* Mobile Dropdown */}
       <div
-        className={`lg:hidden overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] backdrop-blur-xl ${
+        className={`lg:hidden overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] backdrop-blur-2xl ${
           mobileOpen
-            ? 'max-h-[460px] opacity-100 border-b'
+            ? 'max-h-[460px] opacity-100 border-t border-b'
             : 'max-h-0 opacity-0 pointer-events-none'
         }`}
         style={{
@@ -357,7 +358,7 @@ export function Header({
       >
         <nav
           aria-label={copy.meta.mobileNavAria}
-          className="px-6 py-7 flex flex-col gap-3 max-w-[460px] mx-auto text-center"
+          className="px-5 sm:px-8 py-6 flex flex-col gap-1.5 max-w-[460px] mx-auto text-center"
         >
           {[
             {
@@ -393,10 +394,10 @@ export function Header({
                 closeMenus();
                 item.onClick();
               }}
-              className="py-2.5 text-[0.86rem] uppercase tracking-[0.12em] border-b transition-colors"
+              className="py-3 px-4 rounded-[10px] text-[0.84rem] font-bold uppercase tracking-[0.14em] transition-colors no-underline"
               style={{
                 color: item.active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                borderColor: 'var(--border-subtle)',
+                background: item.active ? 'var(--bg-surface-alt)' : 'transparent',
               }}
             >
               {item.label}

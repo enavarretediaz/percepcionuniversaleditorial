@@ -21,11 +21,12 @@
   --bg-surface: #efefeb;
   --bg-surface-alt: rgba(17, 17, 20, 0.06);
   --bg-input: rgba(255, 255, 255, 0.78);
-  --bg-header: rgba(231, 230, 226, 0.78);
-  --bg-header-scrolled: rgba(231, 230, 226, 0.94);
-  --bg-mobile-menu: rgba(231, 230, 226, 0.97);
-  --bg-footer-top: rgba(231, 230, 226, 0.76);
-  --bg-footer-bot: rgba(217, 215, 210, 0.96);
+  --bg-header: rgba(214, 212, 206, 0.72);
+  --bg-header-scrolled: rgba(202, 200, 193, 0.88);
+  --bg-dropdown: rgba(226, 224, 218, 0.94);
+  --bg-mobile-menu: rgba(222, 220, 214, 0.95);
+  --bg-footer-top: rgba(212, 210, 204, 0.76);
+  --bg-footer-bot: rgba(194, 192, 185, 0.92);
 
   --border-subtle: rgba(17, 17, 20, 0.14);
   --border-strong: rgba(17, 17, 20, 0.3);
@@ -106,11 +107,12 @@
   --bg-surface: #0f0f12;
   --bg-surface-alt: rgba(255, 255, 255, 0.06);
   --bg-input: rgba(16, 16, 20, 0.85);
-  --bg-header: rgba(5, 5, 7, 0.48);
-  --bg-header-scrolled: rgba(5, 5, 7, 0.84);
-  --bg-mobile-menu: rgba(5, 5, 7, 0.96);
-  --bg-footer-top: rgba(5, 5, 7, 0.62);
-  --bg-footer-bot: rgba(5, 5, 7, 0.96);
+  --bg-header: rgba(1, 1, 3, 0.74);
+  --bg-header-scrolled: rgba(0, 0, 2, 0.88);
+  --bg-dropdown: rgba(8, 8, 12, 0.92);
+  --bg-mobile-menu: rgba(4, 4, 7, 0.94);
+  --bg-footer-top: rgba(1, 1, 3, 0.76);
+  --bg-footer-bot: rgba(0, 0, 2, 0.92);
 
   --border-subtle: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.28);
@@ -293,9 +295,10 @@
   width: 100%;
   z-index: 50;
   background: var(--bg-header);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
   transition:
     background 0.45s var(--ease-out),
     border-color 0.45s var(--ease-out),
@@ -777,12 +780,14 @@ footer.screen {
     var(--bg-footer-top) 0%,
     var(--bg-footer-bot) 100%
   );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 -14px 42px rgba(0, 0, 0, 0.26);
   overflow: hidden;
   transition:
     background 0.45s var(--ease-out),
-    border-color 0.45s var(--ease-out);
+    border-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
 }
 
 footer.screen::before {

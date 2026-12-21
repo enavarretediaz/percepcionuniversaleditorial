@@ -450,17 +450,17 @@ export default function App({ initialRoute }: AppProps = {}) {
         {/* 1. HERO MONUMENTAL */}
         <section
           id="inicio"
-          className="screen in-view pt-24 pb-14 px-[6vw]"
+          className="screen in-view pt-24 pb-14 px-5 sm:px-8 lg:px-[4.5vw]"
         >
-          <div className="w-full max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-[1.12fr_0.88fr] gap-12 items-center text-center lg:text-left">
+          <div className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[1.32fr_0.68fr] gap-10 lg:gap-12 items-center text-center lg:text-left">
             <div className="text-layer">
               <span className="eyebrow reveal mb-5">{copy.hero.eyebrow}</span>
-              <h1 className="reveal delay-1 title-shadow text-[clamp(2.55rem,5.4vw,4.75rem)] font-black leading-[1.06] tracking-[-0.025em] mb-[26px]">
+              <h1 className="reveal delay-1 title-shadow text-[clamp(2.55rem,5.3vw,4.95rem)] font-black leading-[1.06] tracking-[-0.025em] mb-[26px]">
                 {copy.hero.titleStart}
                 <span className="accent-it">{copy.hero.titleAccent}</span>
               </h1>
               <p
-                className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.55vw,1.18rem)] max-w-[540px] mx-auto lg:mx-0 leading-[1.72] mb-10 font-light"
+                className="reveal delay-2 body-shadow text-[clamp(1.02rem,1.55vw,1.2rem)] max-w-[680px] mx-auto lg:mx-0 leading-[1.72] mb-10 font-light"
                 style={{ color: 'var(--text-body)' }}
               >
                 {copy.hero.lead}
@@ -490,7 +490,7 @@ export default function App({ initialRoute }: AppProps = {}) {
             </div>
 
             {/* Isotipo oficial PU orbital (PNG oficial + 3 anillos + halo + lerp) */}
-            <div className="reveal delay-1">
+            <div className="reveal delay-1 lg:justify-self-end w-full lg:w-[min(460px,100%)]">
               <HeroOrbitalEye theme={theme} alt={copy.hero.isotipoAlt} />
             </div>
           </div>
@@ -896,9 +896,9 @@ export default function App({ initialRoute }: AppProps = {}) {
       {/* 11. FOOTER ANIMADO CON LOGO OFICIAL STACKED Y BOTÓN VOLVER ARRIBA */}
       <footer
         id="footer"
-        className="screen out-down pt-[108px] pb-[56px] px-[6vw]"
+        className="screen out-down pt-[108px] pb-[56px] px-5 sm:px-8 lg:px-[4.5vw]"
       >
-          <div className="w-full max-w-[1220px] mx-auto relative z-10">
+          <div className="w-full max-w-[1440px] mx-auto relative z-10">
             <div
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr_1fr] gap-11 pb-14 border-b"
               style={{ borderColor: 'var(--border-subtle)' }}
